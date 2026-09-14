@@ -513,6 +513,7 @@ footer{margin-top:50px;text-align:center;font-family:var(--mono);font-size:11px;
         <div class="lbl">Portfolio value</div>
         <div class="val" id="sideVal">₱0.00</div>
       </div>
+      <button class="btn sm" id="pwaInstallBtn" style="display:none;width:100%;margin-top:10px;justify-content:center;background:var(--accent);color:#fff;border-color:transparent;font-weight:600" onclick="promptPWAInstall()">📲 Install App</button>
     </div>
   </aside>
 
@@ -531,6 +532,7 @@ footer{margin-top:50px;text-align:center;font-family:var(--mono);font-size:11px;
           </div>
         </div>
         <div class="acts">
+          <button class="btn" id="pwaInstallTopBtn" style="display:none;color:var(--accent2);border-color:var(--accent)" onclick="promptPWAInstall()">📲 Install</button>
           <button class="btn" id="expBtn">⬇ Export</button>
           <button class="btn" id="impBtn">⬆ Import</button>
           <input type="file" id="impFile" accept=".json" style="display:none">
@@ -673,7 +675,7 @@ footer{margin-top:50px;text-align:center;font-family:var(--mono);font-size:11px;
           <button class="btn sm" style="margin-top:2px;align-self:flex-start" onclick="addDivGidRow()">＋ Add year</button>
         </div>
         <div class="src-row">
-          <button class="btn gold" onclick="loadFromGid()">Load from Google Sheet</button>
+          <button class="btn gold" id="loadSheetBtn" onclick="loadFromGid()">Load from Google Sheet</button>
           <button class="btn" id="syncBtn" style="display:none" onclick="loadFromGid()">↻ Sync latest</button>
         </div>
       </div>
@@ -2601,7 +2603,7 @@ async function fetchNews(sym){
     const j=pluckJSON(await callClaude(`Search the web for LATEST news about ${coName(sym)}, PSE ticker ${sym}. I hold ${r.shares} shares @ avg ₱${r.cost.toFixed(2)}, current ₱${r.price}. Respond ONLY raw JSON no fences: {"status":"positive|neutral|negative","status_word":"2-4 word label","headlines":[{"title":"...","date":"...","summary":"one sentence"}],"analysis":"3-4 sentences for a holder in my position","dividend_note":"one sentence on recent dividends or 'No recent dividend news found'"}. Max 4 headlines.`,true));
     const html=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="spill ${['positive','negative','neutral'].includes(j.status)?j.status:'neu'}">${esc(j.status_word||j.status||'status')}</span><span style="font-size:11px;font-family:var(--mono);color:var(--muted)">fetched ${new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}</span></div>${(j.headlines||[]).map(h=>`<div class="hl"><div class="t">${esc(h.title)}</div><div class="d">${esc(h.date||'')}</div><div class="su">${esc(h.summary||'')}</div></div>`).join('')}<div class="analysis"><b>AI read:</b> ${esc(j.analysis||'')}<br><br><b>Dividends:</b> ${esc(j.dividend_note||'')}</div>`;
     newsCache[sym]=html;nz.innerHTML=html;
-  }catch(e){nz.innerHTML=`<div class="errmsg">${esc(e.message)}${e.message.includes('API key')?' — <button class="btn sm" onclick="document.getElementById(\'apikey\').scrollIntoView({behavior:\'smooth\'})">Set up key ↓</button>':''}</div>`;}
+  }catch(e){nz.innerHTML=`<div class="errmsg">${esc(e.message)}${e.message.includes('API key')?' — <button class="btn sm" onclick="document.getElementById(\'apiKey\').scrollIntoView({behavior:\'smooth\'})">Set up key ↓</button>':''}</div>`;}
   finally{btn.disabled=false;}
 }
 /* ── THEME ───────────────────────────────────────────────────────────── */
@@ -2667,6 +2669,64 @@ const achk=document.getElementById('autoLiveChk')||(()=>({checked:autoLive}))();
 if(typeof achk.checked!=='undefined')achk.checked=autoLive;
 startLiveLoop();
 if(IS_LOCAL&&!getKey())aiStat('Paste a key above to enable AI features.');
+
+/* ── PWA & SERVICE WORKER ────────────────────────────────────────────── */
+let deferredPrompt = null;
+function updateInstallButtons(show) {
+  const sb = document.getElementById('pwaInstallBtn');
+  const tb = document.getElementById('pwaInstallTopBtn');
+  if (sb) sb.style.display = show ? 'inline-flex' : 'none';
+  if (tb) tb.style.display = show ? 'inline-flex' : 'none';
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  updateInstallButtons(true);
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  updateInstallButtons(false);
+  tMsg('✓ Manila Ledger installed as an app!', false);
+});
+
+async function promptPWAInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const res = await deferredPrompt.userChoice;
+  if (res && res.outcome === 'accepted') {
+    updateInstallButtons(false);
+  }
+  deferredPrompt = null;
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => {
+        reg.onupdatefound = () => {
+          const inst = reg.installing;
+          if (inst) {
+            inst.onstatechange = () => {
+              if (inst.state === 'installed' && navigator.serviceWorker.controller) {
+                tMsg('A new version of Manila Ledger is available. Refresh to update.', false);
+              }
+            };
+          }
+        };
+      })
+      .catch(err => console.warn('[PWA] Service worker registration failed:', err));
+  });
+}
+
+window.addEventListener('online', () => {
+  setChip(pseMarketOpen() ? 'live' : 'closed', 'back online · updating…');
+  doLive(false);
+});
+window.addEventListener('offline', () => {
+  setChip('closed', 'offline · viewing saved portfolio');
+});
 </script>
 </body>
 </html>

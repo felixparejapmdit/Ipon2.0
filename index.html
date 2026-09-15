@@ -2345,9 +2345,9 @@ footer{margin-top:50px;text-align:center;font-family:var(--mono);font-size:11px;
 /* ── COLORS ──────────────────────────────────────────────────────────── */
 // Categorical palette — validated adjacent-pair CVD/contrast safe (see dataviz skill).
 const PALETTE=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#e34948','#0f9b8e','#b45309','#6366f1','#db2777'];
-let BRAND={AREIT:'#2a78d6',MREIT:'#eb6834',MWC:'#1baf7a',CREIT:'#eda100',DMC:'#e87ba4',LTG:'#008300',SCC:'#4a3aa7',RCR:'#e34948',TEL:'#0f9b8e'};
-let COMPANY={AREIT:'AyalaLand REIT',MREIT:'Megaworld REIT',CREIT:'Citicore Energy REIT',RCR:'RL Commercial REIT',DMC:'DMCI Holdings',LTG:'LT Group',MWC:'Manila Water',SCC:'Semirara Mining & Power',TEL:'PLDT Inc.'};
-let SECTOR={AREIT:'REIT · Office',MREIT:'REIT · Office',CREIT:'REIT · Renewable',RCR:'REIT · Commercial',DMC:'Conglomerate',LTG:'Conglomerate',MWC:'Utilities · Water',SCC:'Mining & Power',TEL:'Telecom'};
+let BRAND={AREIT:'#2a78d6',MREIT:'#eb6834',MWC:'#1baf7a',CREIT:'#eda100',DMC:'#e87ba4',LTG:'#008300',SCC:'#4a3aa7',RCR:'#e34948',TEL:'#0f9b8e',RFM:'#b45309'};
+let COMPANY={AREIT:'AyalaLand REIT',MREIT:'Megaworld REIT',CREIT:'Citicore Energy REIT',RCR:'RL Commercial REIT',DMC:'DMCI Holdings',LTG:'LT Group',MWC:'Manila Water',SCC:'Semirara Mining & Power',TEL:'PLDT Inc.',RFM:'RFM Corporation'};
+let SECTOR={AREIT:'REIT · Office',MREIT:'REIT · Office',CREIT:'REIT · Renewable',RCR:'REIT · Commercial',DMC:'Conglomerate',LTG:'Conglomerate',MWC:'Utilities · Water',SCC:'Mining & Power',TEL:'Telecom',RFM:'Consumer · Food & Beverage'};
 const colorFor=s=>BRAND[s]||(BRAND[s]=PALETTE[Object.keys(BRAND).length%PALETTE.length]);
 const coName=s=>COMPANY[s]||s;
 const secName=s=>SECTOR[s]||'PSE Listed';
@@ -2358,6 +2358,7 @@ let nextId=1;
 let prices={};
 let dividendsByYear={};
 let dividendsByStock={};
+let sheetDivEvents=[];
 const totalDividends=()=>Object.values(dividendsByYear).reduce((a,b)=>a+b,0);
 let dayChg={};
 let sortKey=null,sortDir=1,activeSym=null;
@@ -2383,7 +2384,7 @@ const LS=(()=>{try{const k='_t'+Date.now();localStorage.setItem(k,'1');localStor
 function save(){
   if(!LS)return;
   try{
-    LS.setItem(SK,JSON.stringify({txs,prices,dividendsByYear,dividendsByStock,nextId,autoLive,gid:savedGidConfig,cash,snapshots,
+    LS.setItem(SK,JSON.stringify({txs,prices,dividendsByYear,dividendsByStock,sheetDivEvents,nextId,autoLive,gid:savedGidConfig,cash,snapshots,
       divCalendar,targets,expenses,income,nextExpId,nextIncId,
       meta:{brand:BRAND,company:COMPANY,sector:SECTOR}}));
     const e=document.getElementById('sstate');
@@ -2397,6 +2398,7 @@ function load(){
     const hasData=(Array.isArray(r.txs)&&r.txs.length)||(Array.isArray(r.expenses)&&r.expenses.length)||
       (Array.isArray(r.income)&&r.income.length)||(Array.isArray(r.snapshots)&&r.snapshots.length)||
       (typeof r.cash==='number'&&r.cash>0)||(r.divCalendar&&Object.keys(r.divCalendar).length)||
+      (Array.isArray(r.sheetDivEvents)&&r.sheetDivEvents.length)||
       (r.targets&&Object.keys(r.targets).length);
     if(!hasData)return false;
     if(Array.isArray(r.txs)){txs=r.txs;nextId=r.nextId||txs.reduce((m,t)=>Math.max(m,t.id||0),0)+1;}
@@ -2404,6 +2406,7 @@ function load(){
     if(r.dividendsByYear&&typeof r.dividendsByYear==='object')dividendsByYear=r.dividendsByYear;
     else if(typeof r.dividends==='number')dividendsByYear={Total:r.dividends};
     if(r.dividendsByStock&&typeof r.dividendsByStock==='object')dividendsByStock=r.dividendsByStock;
+    if(Array.isArray(r.sheetDivEvents))sheetDivEvents=r.sheetDivEvents;
     if(typeof r.autoLive==='boolean')autoLive=r.autoLive;
     if(r.gid)savedGidConfig=r.gid;
     if(typeof r.cash==='number')cash=r.cash;
@@ -2987,18 +2990,20 @@ function renderNetWorth(){renderNWKpis();renderNWLineChart();renderNWDonut();ren
 const DEFAULT_DEMO_TXS = [
   { id: 1, sym: 'CREIT', d: '2023-11-15', t: 'Buy', p: 3.10, n: 7928, a: 24576.80 },
   { id: 2, sym: 'RCR',   d: '2024-01-10', t: 'Buy', p: 4.95, n: 11170, a: 55291.50 },
-  { id: 3, sym: 'LTG',   d: '2024-02-05', t: 'Buy', p: 9.50, n: 5280, a: 50160.00 },
-  { id: 4, sym: 'MWC',   d: '2024-02-12', t: 'Buy', p: 18.50, n: 2500, a: 46250.00 },
-  { id: 5, sym: 'MREIT', d: '2024-02-15', t: 'Buy', p: 12.80, n: 2000, a: 25600.00 },
-  { id: 6, sym: 'TEL',   d: '2024-02-20', t: 'Buy', p: 1280.00, n: 100, a: 128000.00 },
-  { id: 7, sym: 'DMC',   d: '2024-03-15', t: 'Buy', p: 10.20, n: 4000, a: 40800.00 },
-  { id: 8, sym: 'SCC',   d: '2024-03-18', t: 'Buy', p: 32.50, n: 1500, a: 48750.00 },
-  { id: 9, sym: 'AREIT', d: '2025-02-14', t: 'Buy', p: 34.00, n: 3000, a: 102000.00 }
+  { id: 3, sym: 'RFM',   d: '2024-01-15', t: 'Buy', p: 3.75, n: 10000, a: 37500.00 },
+  { id: 4, sym: 'LTG',   d: '2024-02-05', t: 'Buy', p: 9.50, n: 5280, a: 50160.00 },
+  { id: 5, sym: 'MWC',   d: '2024-02-12', t: 'Buy', p: 18.50, n: 2500, a: 46250.00 },
+  { id: 6, sym: 'MREIT', d: '2024-02-15', t: 'Buy', p: 12.80, n: 2000, a: 25600.00 },
+  { id: 7, sym: 'TEL',   d: '2024-02-20', t: 'Buy', p: 1280.00, n: 100, a: 128000.00 },
+  { id: 8, sym: 'DMC',   d: '2024-03-15', t: 'Buy', p: 10.20, n: 4000, a: 40800.00 },
+  { id: 9, sym: 'SCC',   d: '2024-03-18', t: 'Buy', p: 32.50, n: 1500, a: 48750.00 },
+  { id: 10, sym: 'AREIT', d: '2025-02-14', t: 'Buy', p: 34.00, n: 3000, a: 102000.00 }
 ];
 
 const DEFAULT_DEMO_PRICES = {
   CREIT: 3.25,
   RCR: 5.40,
+  RFM: 3.85,
   LTG: 10.80,
   MWC: 24.50,
   MREIT: 14.20,
@@ -3048,6 +3053,13 @@ const PSE_DIVIDEND_DATABASE = [
   // March 2026
   { sym: 'MWC', name: 'Manila Water Company', exDate: '2026-03-12', payDate: '2026-03-27', rate: 2.0260, displayRate: '2.0260', type: 'Regular Cash', status: 'Upcoming Declaration' },
 
+  // February 2026 (RFM & RCR)
+  { sym: 'RFM', name: 'RFM Corporation', exDate: '2026-02-06', payDate: '2026-02-27', rate: 0.0742, displayRate: '0.0742', type: 'Regular Cash', status: 'Settled' },
+  { sym: 'RCR', name: 'RL Commercial REIT, Inc.', exDate: '2026-02-05', payDate: '2026-02-27', rate: 0.1010, displayRate: '0.1010', type: 'Quarterly Cash', status: 'Settled' },
+
+  // January 2026 (CREIT)
+  { sym: 'CREIT', name: 'Citicore Energy REIT', exDate: '2025-12-22', payDate: '2026-01-22', rate: 0.0490, displayRate: '0.0490', type: 'Quarterly Cash', status: 'Settled' },
+
   // ── 2025 AUDITED PSE FILINGS (AUTHENTIC CORPORATE DISCLOSURES) ────────
   // December 2025
   { sym: 'CREIT', name: 'Citicore Energy REIT', exDate: '2025-11-12', payDate: '2025-12-05', rate: 0.0495, displayRate: '0.0495', type: 'Quarterly Cash', status: 'Settled' },
@@ -3087,14 +3099,19 @@ const PSE_DIVIDEND_DATABASE = [
   { sym: 'LTG', name: 'LT Group, Inc.', exDate: '2025-03-07', payDate: '2025-03-21', rate: 0.3000, displayRate: '0.3000', type: 'Regular Cash', status: 'Settled' },
   { sym: 'TEL', name: 'PLDT Inc.', exDate: '2025-03-11', payDate: '2025-03-27', rate: 46.0000, displayRate: '46.0000', type: 'Regular Cash', status: 'Settled' },
 
-  // February 2025
+  // February 2025 (RFM & RCR)
+  { sym: 'RFM', name: 'RFM Corporation', exDate: '2025-02-07', payDate: '2025-02-28', rate: 0.0742, displayRate: '0.0742', type: 'Regular Cash', status: 'Settled' },
   { sym: 'RCR', name: 'RL Commercial REIT, Inc.', exDate: '2025-02-05', payDate: '2025-02-28', rate: 0.1010, displayRate: '0.1010', type: 'Quarterly Cash', status: 'Settled' },
+
+  // January 2025 (CREIT)
+  { sym: 'CREIT', name: 'Citicore Energy REIT', exDate: '2024-12-23', payDate: '2025-01-22', rate: 0.0490, displayRate: '0.0490', type: 'Quarterly Cash', status: 'Settled' },
 
   // ── 2024 AUDITED PSE FILINGS (MATCHING IMAGE 2 ARCHIVE) ─────────────
   // January 2024
   { sym: 'CREIT', name: 'Citicore Energy REIT', exDate: '2023-12-22', payDate: '2024-01-22', rate: 0.0490, displayRate: '0.0490', type: 'Quarterly Cash', status: 'Settled' },
 
-  // February 2024
+  // February 2024 (RFM & RCR)
+  { sym: 'RFM', name: 'RFM Corporation', exDate: '2024-02-06', payDate: '2024-02-28', rate: 0.0742, displayRate: '0.0742', type: 'Regular Cash', status: 'Settled' },
   { sym: 'RCR', name: 'RL Commercial REIT, Inc.', exDate: '2024-02-05', payDate: '2024-02-28', rate: 0.0980, displayRate: '0.0980', type: 'Quarterly Cash', status: 'Settled' },
 
   // March 2024
@@ -3146,7 +3163,8 @@ const DEFAULT_DEMO_SHARES = {
   MREIT: 2000,
   DMC: 4000,
   MWC: 2500,
-  SCC: 1500
+  SCC: 1500,
+  RFM: 10000
 };
 
 function parseDivRate(raw){
@@ -3159,6 +3177,10 @@ function parseDivRate(raw){
 function getAllDividendEvents(){
   const map=new Map();
   PSE_DIVIDEND_DATABASE.forEach(e=>{
+    const key = e.sym+'-'+(e.payDate||e.exDate);
+    map.set(key, {...e, name: e.name || coName(e.sym)});
+  });
+  (sheetDivEvents||[]).forEach(e=>{
     const key = e.sym+'-'+(e.payDate||e.exDate);
     map.set(key, {...e, name: e.name || coName(e.sym)});
   });
@@ -3351,8 +3373,15 @@ function renderDivCal(){
     }
   }
 
-  // ── TAB 2: CALENDAR VIEW (DYNAMICALLY LINKED TO INVESTMENT LOG) ─────────
-  const availableYears=['2026','2025','2024'];
+  // ── TAB 2: CALENDAR VIEW (DYNAMICALLY LINKED TO INVESTMENT LOG & GID TABS) ──
+  const knownYears=new Set(['2026','2025','2024']);
+  if(Array.isArray(divGidRows))divGidRows.forEach(r=>{if(r&&r.year&&/^\d{4}$/.test(String(r.year).trim()))knownYears.add(String(r.year).trim());});
+  if(dividendsByYear)Object.keys(dividendsByYear).forEach(y=>{if(/^\d{4}$/.test(y))knownYears.add(y);});
+  if(Array.isArray(sheetDivEvents))sheetDivEvents.forEach(e=>{
+    if(e.payDate&&/^\d{4}/.test(e.payDate))knownYears.add(e.payDate.slice(0,4));
+    if(e.exDate&&/^\d{4}/.test(e.exDate))knownYears.add(e.exDate.slice(0,4));
+  });
+  const availableYears=Array.from(knownYears).sort((a,b)=>b.localeCompare(a));
   const yearLabels={
     '2026':'2026 (Live PSE EDGE)',
     '2025':'2025 (Audited PSE Filings)',
@@ -3361,17 +3390,19 @@ function renderDivCal(){
   const calYearSel=document.getElementById('divCalYearSel');
   if(calYearSel){
     calYearSel.innerHTML=availableYears.map(y=>
-      `<option value="${y}" ${y===divCalYear?'selected':''}>${yearLabels[y]||y+' Filings'}</option>`
+      `<option value="${y}" ${y===divCalYear?'selected':''}>${yearLabels[y]||y+' (Google Sheet & PSE)'}</option>`
     ).join('');
     calYearSel.value=divCalYear;
   }
 
-  // Dynamic filter: Stock MUST have been purchased on or before the declaration date according to the investment log
+  // Dynamic filter: Stock MUST have been purchased on or before the declaration date according to the investment log,
+  // OR be a verified entry from the user's synced Google Sheet dividend log
   const calYearEvents=allEvents.filter(e=>{
     const payInYear=e.payDate&&e.payDate.startsWith(divCalYear);
     const exInYear=e.exDate&&e.exDate.startsWith(divCalYear);
     if(!payInYear&&!exInYear)return false;
     const effectiveDate=e.exDate||e.payDate;
+    if(e.source&&e.source.startsWith('Google Sheet'))return true;
     return isHoldingOwnedOnDate(e.sym, effectiveDate);
   });
 
@@ -4211,22 +4242,25 @@ function importSheet(name,btn){
     renderAll();btn.classList.add('active');
     srcStatus('✓ Dashboard: '+n+' stock prices imported'+dashNote+'.','ok');
   }else if(type==='div'){
-    const{sum,count,byStock}=parseDividendLog(rows);
-    if(!count){srcStatus('"'+name+'" looks like a Dividend Log but no entries found.','err');return;}
     const yr=(name.match(/(20\d{2})/)||[])[1]||'Other';
+    const{sum,count,byStock,events}=parseDividendLog(rows, yr);
+    if(!count){srcStatus('"'+name+'" looks like a Dividend Log but no entries found.','err');return;}
     if('Total' in dividendsByYear)delete dividendsByYear.Total;
     dividendsByYear[yr]=+((dividendsByYear[yr]||0)+sum).toFixed(2);
     for(const s in byStock)dividendsByStock[s]=+((dividendsByStock[s]||0)+byStock[s]).toFixed(2);
+    if(events && events.length){
+      sheetDivEvents = sheetDivEvents.filter(e => !(e.source && e.source.includes(yr))).concat(events);
+    }
     renderAll();btn.classList.add('active');
     srcStatus('✓ '+name+': '+count+' dividend entries, '+php(sum)+' added to '+yr+' — total dividends now '+php(totalDividends())+'.','ok');
   }else{
     srcStatus('"'+name+'" could not be identified as Investment Log, Dashboard or Dividend Log. Try selecting a different sheet.','err');
   }
 }
-const NOT_TICKERS=new Set(['BUY','SELL','DONT','HOLD','CPA','ALLOC','TOTAL','STOCKS','COMPANY','NET','CAPITAL','CURRENT','LOSS','GAIN','PHP','REIT','STOCK','SHARES','DATE','TYPE','PRICE','AVERAGE']);
+const NOT_TICKERS=new Set(['BUY','SELL','DONT','HOLD','CPA','ALLOC','TOTAL','STOCKS','COMPANY','NET','CAPITAL','CURRENT','LOSS','GAIN','PHP','REIT','STOCK','SHARES','DATE','TYPE','PRICE','AVERAGE','PAYOUT','RECEIVED','DIVIDEND','DIVIDENDS','DPS','RATE']);
 function tickerIn(cells,upto){
   const lim=upto!=null?upto:cells.length;
-  for(let i=0;i<lim;i++){const c=String(cells[i]||'').trim();if(/^[A-Z][A-Z0-9]{1,7}$/.test(c)&&!NOT_TICKERS.has(c))return{sym:c,idx:i};}
+  for(let i=0;i<lim;i++){const c=String(cells[i]||'').trim().toUpperCase();if(/^[A-Z][A-Z0-9]{1,7}$/.test(c)&&!NOT_TICKERS.has(c))return{sym:c,idx:i};}
   return null;
 }
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -4234,11 +4268,13 @@ function isoDate(s){
   s=String(s||'').trim();
   let m=s.match(/^(\d{1,2})-([A-Za-z]{3,})-(\d{4})$/);
   if(m){const mo=MON[m[2].slice(0,3).toLowerCase()];if(mo)return`${m[3]}-${String(mo).padStart(2,'0')}-${m[1].padStart(2,'0')}`;}
-  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=s.match(/^([A-Za-z]{3,})[\s\.-]+(\d{1,2})[,\s\.-]+(\d{4})$/);
+  if(m){const mo=MON[m[1].slice(0,3).toLowerCase()];if(mo)return`${m[3]}-${String(mo).padStart(2,'0')}-${m[2].padStart(2,'0')}`;}
+  m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
   m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
   // Excel serial date
-  if(/^\d{4,5}$/.test(s)){const d=XLSX.SSF.parse_date_code(+s);if(d)return`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;}
-  const d=new Date(s);return isNaN(d)?'':d.toISOString().slice(0,10);
+  if(typeof XLSX!=='undefined'&&XLSX.SSF&&/^\d{4,5}$/.test(s)){const d=XLSX.SSF.parse_date_code(+s);if(d)return`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;}
+  const d=new Date(s);return isNaN(d.getTime())?'':d.toISOString().slice(0,10);
 }
 function detectSheetType(rows){
   const head=rows.slice(0,4).map(r=>r.join(' ')).join(' ').toUpperCase();
@@ -4281,31 +4317,136 @@ function parseDashboard(rows){
   }
   return{px,div};
 }
-function parseDividendLog(rows){
-  // Prefer an explicit payout-amount header column. A "last numeric cell in the
-  // row" guess breaks when a second table (e.g. a monthly pivot summary) shares
-  // the same rows further right, and date cells like "4-Mar-2025" parse a
-  // leading digit as a number too.
-  let amtCol=-1;
-  for(const cells of rows.slice(0,3)){
-    const idx=cells.findIndex(c=>/PAYOUT|RECEIVED/i.test(String(c||'')));
-    if(idx>=0){amtCol=idx;break;}
+function parseDividendLog(rows, tabYear){
+  // Locate header columns for reliable field extraction across various sheet formats
+  let amtCol = -1, dateCol = -1, exCol = -1, payCol = -1, rateCol = -1, sharesCol = -1, typeCol = -1;
+  for(let r = 0; r < Math.min(5, rows.length); r++){
+    const cells = rows[r];
+    for(let c = 0; c < cells.length; c++){
+      const val = String(cells[c] || '').trim().toUpperCase();
+      if(!val) continue;
+      if(/EX[-\s]*DATE/i.test(val)) exCol = c;
+      else if(/PAY(?:MENT)?[-\s]*DATE|DATE\s*PAID|DATE\s*RECEIVED|PAYOUT\s*DATE/i.test(val)) payCol = c;
+      else if(dateCol < 0 && /^DATE$/i.test(val)) dateCol = c;
+      else if(/PAYOUT|RECEIVED|NET\s*(?:DIV|AMOUNT|CASH)/i.test(val) && amtCol < 0) amtCol = c;
+      else if(/RATE|DPS|DIV(?:IDEND)?\s*(?:\/|PER)\s*SHARE/i.test(val)) rateCol = c;
+      else if(/SHARES|QTY|QUANTITY/i.test(val)) sharesCol = c;
+      else if(/TYPE/i.test(val)) typeCol = c;
+    }
   }
-  let sum=0,count=0;const byStock={};
+
+  let sum = 0, count = 0;
+  const byStock = {};
+  const events = [];
+
   for(const cells of rows){
-    const tk=tickerIn(cells);if(!tk)continue;
-    let last=NaN;
-    if(amtCol>=0){
-      const v=num(cells[amtCol]);if(!isNaN(v))last=v;
-    }else{
-      for(let i=tk.idx+1;i<Math.min(cells.length,tk.idx+7);i++){
-        if(isoDate(cells[i]))continue;
-        const v=num(cells[i]);if(!isNaN(v))last=v;
+    const tk = tickerIn(cells);
+    if(!tk) continue;
+
+    let payDate = '';
+    let exDate = '';
+
+    if(payCol >= 0 && cells[payCol]) payDate = isoDate(cells[payCol]);
+    if(exCol >= 0 && cells[exCol]) exDate = isoDate(cells[exCol]);
+    if(dateCol >= 0 && cells[dateCol]){
+      const d = isoDate(cells[dateCol]);
+      if(d){
+        if(!payDate) payDate = d;
+        else if(!exDate) exDate = d;
       }
     }
-    if(!isNaN(last)&&Math.abs(last)<1e7){sum+=last;count++;byStock[tk.sym]=+((byStock[tk.sym]||0)+last).toFixed(2);}
+
+    if(!payDate && !exDate){
+      const foundDates = [];
+      for(const cell of cells){
+        const d = isoDate(cell);
+        if(d && !foundDates.includes(d)) foundDates.push(d);
+      }
+      if(foundDates.length >= 2){
+        foundDates.sort();
+        exDate = foundDates[0];
+        payDate = foundDates[1];
+      } else if(foundDates.length === 1){
+        payDate = foundDates[0];
+      }
+    }
+
+    if(!payDate && !exDate && tabYear && /^\d{4}$/.test(tabYear)){
+      for(const cell of cells){
+        const str = String(cell || '').trim();
+        const mMatch = str.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\.-]*(\d{1,2})?/i);
+        if(mMatch){
+          const mNum = MON[mMatch[1].slice(0,3).toLowerCase()];
+          const dNum = mMatch[2] ? String(mMatch[2]).padStart(2, '0') : '15';
+          payDate = `${tabYear}-${String(mNum).padStart(2, '0')}-${dNum}`;
+          break;
+        }
+      }
+    }
+
+    if(payDate && !exDate) exDate = payDate;
+    if(exDate && !payDate) payDate = exDate;
+
+    let amount = NaN;
+    if(amtCol >= 0){
+      const v = num(cells[amtCol]);
+      if(!isNaN(v)) amount = v;
+    }
+
+    let rate = NaN;
+    if(rateCol >= 0){
+      const v = num(cells[rateCol]);
+      if(!isNaN(v)) rate = v;
+    }
+
+    let shares = 0;
+    if(sharesCol >= 0){
+      const v = num(cells[sharesCol]);
+      if(!isNaN(v) && v > 0) shares = Math.round(v);
+    }
+
+    if(isNaN(amount)){
+      for(let i = tk.idx + 1; i < Math.min(cells.length, tk.idx + 7); i++){
+        if(isoDate(cells[i])) continue;
+        const v = num(cells[i]);
+        if(!isNaN(v) && v > 0){
+          if(v > 100) amount = v;
+          else if(isNaN(rate) && v < 50) rate = v;
+        }
+      }
+    }
+
+    if(isNaN(rate) && !isNaN(amount) && shares > 0){
+      rate = amount / shares;
+    }
+
+    let divType = 'Cash';
+    if(typeCol >= 0 && cells[typeCol]){
+      divType = String(cells[typeCol]).trim() || 'Cash';
+    }
+
+    if(!isNaN(amount) && Math.abs(amount) < 1e7){
+      sum += amount;
+      count++;
+      byStock[tk.sym] = +((byStock[tk.sym] || 0) + amount).toFixed(2);
+    }
+
+    if(payDate || exDate){
+      events.push({
+        sym: tk.sym,
+        name: (COMPANY && COMPANY[tk.sym]) || tk.sym,
+        exDate: exDate || payDate,
+        payDate: payDate || exDate,
+        rate: !isNaN(rate) && rate > 0 ? rate : 0,
+        displayRate: !isNaN(rate) && rate > 0 ? Number(rate).toFixed(4) : undefined,
+        type: divType,
+        status: 'Settled',
+        source: 'Google Sheet (' + (tabYear || 'Log') + ')'
+      });
+    }
   }
-  return{sum,count,byStock};
+
+  return { sum, count, byStock, events };
 }
 
 /* ── GID LOADER ──────────────────────────────────────────────────────── */
@@ -4446,11 +4587,14 @@ async function loadFromGid(){
     // priority over the Dashboard's lump dividend figure when any are configured,
     // since they give a real per-year breakdown; Dashboard is only a fallback.
     const newDivByYear={},newDivByStock={};
+    const newSheetEvents=[];
     for(const{year,ref}of divRefs){
       try{
-        const r=parseDividendLog(await fetchTab(id,ref));
+        const tabRows=await fetchTab(id,ref);
+        const r=parseDividendLog(tabRows, year);
         newDivByYear[year]=+((newDivByYear[year]||0)+r.sum).toFixed(2);
         for(const s in r.byStock)newDivByStock[s]=+((newDivByStock[s]||0)+r.byStock[s]).toFixed(2);
+        if(r.events && r.events.length) newSheetEvents.push(...r.events);
         report.push(`✓ ${ref.label} (${year}): ${r.count} entries — ${php(r.sum)}`);
       }
       catch{report.push(`– ${ref.label} (${year}): skipped`);}
@@ -4460,7 +4604,13 @@ async function loadFromGid(){
     txs=parsed.map((t,i)=>({...t,id:i+1}));nextId=txs.length+1;
     const np={};for(const s of new Set(txs.map(t=>t.sym))){if(dashPx[s]!=null)np[s]=dashPx[s];else if(prices[s]!=null)np[s]=prices[s];}
     prices=np;
-    if(Object.keys(newDivByYear).length){dividendsByYear=newDivByYear;dividendsByStock=newDivByStock;}else if(dashDiv!=null)dividendsByYear={Total:dashDiv};
+    if(Object.keys(newDivByYear).length){
+      dividendsByYear=newDivByYear;
+      dividendsByStock=newDivByStock;
+      sheetDivEvents=newSheetEvents;
+    }else if(dashDiv!=null){
+      dividendsByYear={Total:dashDiv};
+    }
     savedGidConfig={id,gids:{log:document.getElementById('gLogGid').value,dash:document.getElementById('gDashGid').value},divRows:divGidRows.filter(r=>r.gid)};
     activeSym=null;document.getElementById('det').classList.remove('open');
     Object.keys(newsCache).forEach(k=>delete newsCache[k]);
@@ -4489,7 +4639,7 @@ function diagHTML(id,ref,imgOk,feedOk){
 
 /* ── EXPORT / IMPORT ─────────────────────────────────────────────────── */
 document.getElementById('expBtn').onclick=()=>{
-  const blob=new Blob([JSON.stringify({txs,prices,dividendsByYear,dividendsByStock,cash,snapshots,divCalendar,targets,expenses,income,nextExpId,nextIncId,meta:{brand:BRAND,company:COMPANY,sector:SECTOR}},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({txs,prices,dividendsByYear,dividendsByStock,sheetDivEvents,cash,snapshots,divCalendar,targets,expenses,income,nextExpId,nextIncId,meta:{brand:BRAND,company:COMPANY,sector:SECTOR}},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pse-backup.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);tMsg('Backup downloaded.',false);
 };
@@ -4509,6 +4659,7 @@ document.getElementById('impFile').onchange=e=>{
       if(j.dividendsByYear&&typeof j.dividendsByYear==='object')dividendsByYear=j.dividendsByYear;
       else if(typeof j.dividends==='number')dividendsByYear={Total:j.dividends};
       if(j.dividendsByStock&&typeof j.dividendsByStock==='object')dividendsByStock=j.dividendsByStock;
+      if(Array.isArray(j.sheetDivEvents))sheetDivEvents=j.sheetDivEvents;
       if(typeof j.cash==='number')cash=j.cash;
       if(Array.isArray(j.snapshots))snapshots=j.snapshots;
       if(j.divCalendar&&typeof j.divCalendar==='object')divCalendar=j.divCalendar;
@@ -4524,7 +4675,7 @@ document.getElementById('impFile').onchange=e=>{
   r.readAsText(f);e.target.value='';
 };
 function tMsg(txt,isErr){const m=document.getElementById('tmsg');m.textContent=txt;m.className='tmsg '+(isErr?'err':'ok');setTimeout(()=>{if(m.textContent===txt)m.textContent='';},5000);}
-function startEmpty(){txs=[];nextId=1;prices={};dividendsByYear={};dividendsByStock={};activeSym=null;document.getElementById('det').classList.remove('open');renderAll();srcStatus('Clean slate — import your XLSX or load via gid above.','ok');}
+function startEmpty(){txs=[];nextId=1;prices={};dividendsByYear={};dividendsByStock={};sheetDivEvents=[];activeSym=null;document.getElementById('det').classList.remove('open');renderAll();srcStatus('Clean slate — import your XLSX or load via gid above.','ok');}
 
 /* ── CLAUDE API ──────────────────────────────────────────────────────── */
 const IS_LOCAL=location.protocol==='file:';
@@ -4652,6 +4803,12 @@ if(!hadSaved || !txs.length){
   const areit = txs.find(t => t.sym === 'AREIT');
   if(areit && areit.d < '2025-01-01'){
     areit.d = '2025-02-14';
+  }
+  if(!txs.some(t => t.sym === 'RFM') && !savedGidConfig){
+    const rfmTx = DEFAULT_DEMO_TXS.find(t => t.sym === 'RFM');
+    if(rfmTx) txs.push({...rfmTx, id: txs.length + 1});
+    if(!prices.RFM) prices.RFM = DEFAULT_DEMO_PRICES.RFM;
+    colorFor('RFM');
   }
 }
 renderAll();

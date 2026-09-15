@@ -1,6 +1,6 @@
 {
-  "name": "Manila Ledger — PSE Portfolio Tracker",
-  "short_name": "Manila Ledger",
+  "name": "Ipon — PSE Portfolio Tracker",
+  "short_name": "Ipon",
   "description": "Track your Philippine Stock Exchange portfolio, dividends, net worth, and cash flow.",
   "id": "./index.html",
   "start_url": "./index.html",

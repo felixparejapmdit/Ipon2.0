@@ -1,5 +1,5 @@
-// Manila Ledger — Progressive Web App Service Worker
-const CACHE_NAME = 'manila-ledger-v1';
+// Ipon — Progressive Web App Service Worker
+const CACHE_NAME = 'ipon-v2';
 
 // Core assets required for the app shell to work offline
 const PRECACHE_ASSETS = [
@@ -79,7 +79,7 @@ self.addEventListener('fetch', event => {
         .catch(async () => {
           const cached = await caches.match('./index.html') || await caches.match('./');
           if (cached) return cached;
-          return new Response('Offline — Manila Ledger requires an internet connection on first load.', {
+          return new Response('Offline — Ipon requires an internet connection on first load.', {
             headers: { 'Content-Type': 'text/plain' }
           });
         })

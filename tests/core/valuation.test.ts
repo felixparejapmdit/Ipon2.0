@@ -51,6 +51,15 @@ describe('valuePortfolio', () => {
     expect(summary.marketValue.toString()).toBe('130')
   })
 
+  it('ignores a quote whose timestamp cannot be parsed', () => {
+    const summary = valuePortfolio(computeLedger([trade('BUY', 'STALE', '2026-01-05', '10', '10')]), [quote('STALE', '12', 'yesterday')])
+    expect(summary.holdings[0]?.quote).toBeNull()
+  })
+
+  it('rejects a malformed dividends amount instead of treating it as zero', () => {
+    expect(() => valuePortfolio(computeLedger(docs08Trades()), [], 'twenty')).toThrow(RangeError)
+  })
+
   it('keeps the quote source and as-of time with each holding', () => {
     const summary = valuePortfolio(computeLedger(docs08Trades()), [quote('FIX', '11')])
     expect(summary.holdings[0]?.quote).toEqual({ symbol: 'FIX', price: '11', asOf: '2026-11-28T07:30:00+08:00', source: 'manual' })

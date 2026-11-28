@@ -133,6 +133,15 @@ describe('computeLedger — ordering, rounding and validation', () => {
     expect(result.positions).toEqual([])
   })
 
+  it('breaks exact date and sequence ties by id so results never depend on input order', () => {
+    const result = computeLedger([
+      trade('SELL', 'TIE', '2026-03-02', '10', '12', '0', { id: 'b', sequence: 7 }),
+      trade('BUY', 'TIE', '2026-03-02', '10', '10', '0', { id: 'a', sequence: 7 }),
+    ])
+    expect(result.issues).toEqual([])
+    expect(result.realizedTotal.toString()).toBe('20')
+  })
+
   it('ignores events dated on or after the `before` date', () => {
     const result = computeLedger(
       [trade('BUY', 'CUT', '2026-03-09', '10', '10'), trade('BUY', 'CUT', '2026-03-10', '10', '10')],
@@ -175,6 +184,16 @@ describe('computeLedger — corporate actions', () => {
     const { positions } = computeLedger([trade('BUY', 'OLDCO', '2026-01-05', '10', '10'), rename('OLDCO', '2026-02-01', 'NEWCO')])
     expect(positions.map((p) => p.symbol)).toEqual(['NEWCO'])
     expect(positions[0]?.costBasis.toString()).toBe('100')
+  })
+
+  it('warns when a symbol change has no open position', () => {
+    expect(codes(computeLedger([rename('GHOST', '2026-02-01', 'NEWCO')]).issues)).toEqual(['NO_POSITION:warning'])
+  })
+
+  it('rejects a symbol change to an invalid symbol', () => {
+    const result = computeLedger([trade('BUY', 'OLDCO', '2026-01-05', '10', '10'), rename('OLDCO', '2026-02-01', 'new-co')])
+    expect(codes(result.issues)).toEqual(['INVALID_SYMBOL:error'])
+    expect(result.positions.map((p) => p.symbol)).toEqual(['OLDCO'])
   })
 
   it('rejects a symbol change into a symbol that is already held', () => {

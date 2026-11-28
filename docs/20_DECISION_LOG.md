@@ -26,6 +26,8 @@ ID, date, status, context, options, chosen approach, rationale, consequences, ow
 | D-006 | Approved | Stage 01 toolchain limited to TypeScript, Vitest and decimal.js; React/Vite app, Tailwind and PWA tooling start in Stage 02 | Stage 00 plan §13 |
 | D-007 | Done | `.playwright-mcp/` removed; cited screenshots kept in `qa/evidence/stage-00/` (gitignored) | Owner approval of D10 |
 | D-008 | Done | Stage 01 toolchain installed: decimal.js 10.6.0; TypeScript 7.0.2, Vitest 5.1.2 and its official coverage add-on @vitest/coverage-v8 5.1.2 (dev only, added for TDD coverage evidence) | docs/19; `npm audit` 0 vulnerabilities |
+| D-010 | Done (local) | Legacy app files moved to `legacy/` on `develop/ipon-v2` so v2 owns the repo root; `main` (live Pages) unchanged until launch. Same-origin hosting would keep `/legacy/` reachable for exports | Commit `b562cb5` |
+| D-011 | Adopted (docs/09 policy) | Migration never applies doubtful data silently: injected demo trades, rewritten AREIT dates, suspicious dates, duplicate ids and unknown sell fees become user-review flags; credential-like fields are never imported; raw legacy data stays untouched | docs/evidence/stage-01-engine.tdd.md |
 | D-009 | Adopted (docs/08 policy) | Engine rounding: decimal.js with 40 significant digits, half-up; no rounding inside calculations; full liquidation removes the whole remaining basis; presentation rounds to centavos. Missing prices are unknown; oversells are rejected; entitlement requires shares held before the ex-date | docs/evidence/stage-01-engine.tdd.md |
 
 ## Open questions for the owner (2026-11-28)

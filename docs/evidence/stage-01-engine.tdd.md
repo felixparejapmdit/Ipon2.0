@@ -41,7 +41,24 @@ Five tests were added after the first GREEN run to cover validation branches (un
 ## Intentional differences from legacy (to reconcile in checkpoint 2)
 Sell fees reduce realized gains (legacy ignored them: 76 vs 71). Missing prices are unknown (legacy used cost). Oversells are rejected (legacy capped them silently). Ex-date entitlement is strict (legacy counted buys on the ex-date). Dates follow Manila time (legacy used UTC). Exact decimals replace binary floats.
 
+## Checkpoint 2 — legacy migration and reconciliation (2026-11-28)
+| Gate | Commit | Command | Result |
+|---|---|---|---|
+| RED | `b562cb5` | `npm test` | 3 migration files failed: modules `src/core/migration/legacy` and `…/backup` missing; 66 engine tests passed |
+| GREEN | `7ed728a` | `npm test` · `npm run typecheck` · `npm run test:coverage` | 102/102 passed · no type errors · statements 97.5%, branches 90.37%, functions 98.21%, lines 97.9% |
+
+| # | Guarantee | Test file |
+|---|---|---|
+| 16 | Every legacy `pse-v3` field maps to v2 records or is preserved for review; nothing is dropped silently | legacy.test.ts |
+| 17 | Buy fees come from the recorded amount; sells are flagged as fee-unknown; legacy ordering (date, id, position) is kept | legacy.test.ts |
+| 18 | Invalid rows (including script-like symbols) are rejected with a reason and kept in `preserved.rejectedTransactions` | legacy.test.ts |
+| 19 | Injected demo trades, demo-only ledgers, AREIT dates rewritten to 2025-02-14, 2001/future dates and duplicate ids are flagged for the user | legacy.test.ts |
+| 20 | Credential-like fields are never imported; unknown fields are kept unused | legacy.test.ts |
+| 21 | Backups carry version, counts and a SHA-256 checksum; corrupted or future-version files are refused | backup.test.ts |
+| 22 | Legacy `computeHoldings()` run verbatim and v2 on migrated data agree on shares, cost basis, realized gain, market value and unrealized gain (within 1e-6) | reconciliation.test.ts |
+| 23 | By-design differences are asserted: legacy caps an oversell silently and values unpriced holdings at cost; v2 reports both | reconciliation.test.ts |
+
 ## Known gaps
-- Legacy `pse-v3` migration adapter and the legacy-vs-engine reconciliation report: checkpoint 2.
+- Done in checkpoint 2: legacy `pse-v3` migration adapter and the legacy-vs-engine reconciliation.
 - Rates await qualified review; broker commission, VAT and exchange/clearing fee schedules are not modeled (fees are entered per trade).
 - Cash in lieu for fractional shares is a warning only; rights exercise has no dedicated event yet (record it as a BUY).

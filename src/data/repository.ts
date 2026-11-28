@@ -179,6 +179,20 @@ export async function deleteCashFlowEntry(db: IponDatabase, id: string): Promise
   })
 }
 
+/** Saves a dividend date (declared or paid), replacing a record with the same id. */
+export async function saveDividendEvent(db: IponDatabase, record: StoredDividendEvent): Promise<void> {
+  await db.dividendEvents.put(record)
+}
+
+/** Deletes a dividend date and returns it so the caller can offer undo. */
+export async function deleteDividendEvent(db: IponDatabase, id: string): Promise<StoredDividendEvent | undefined> {
+  return db.transaction('rw', db.dividendEvents, async () => {
+    const record = await db.dividendEvents.get(id)
+    if (record !== undefined) await db.dividendEvents.delete(id)
+    return record
+  })
+}
+
 /** Saves the net worth snapshot for a date, replacing an earlier one for the same date. */
 export async function saveSnapshot(db: IponDatabase, snapshot: NetWorthSnapshot): Promise<void> {
   await db.snapshots.put(snapshot)

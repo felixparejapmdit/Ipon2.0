@@ -37,3 +37,25 @@ export function manilaDate(at: Date = new Date()): IsoDate {
 export function manilaMonth(at: Date = new Date()): string {
   return manilaDate(at).slice(0, 7)
 }
+
+const pad = (n: number, width = 2): string => String(n).padStart(width, '0')
+
+/** The same calendar day `years` later (or earlier); 29 February becomes 28 February outside leap years. */
+export function addYears(date: IsoDate, years: number): IsoDate {
+  const [year = 0, month = 1, day = 1] = date.split('-').map(Number)
+  const target = year + years
+  const lastDay = new Date(Date.UTC(target, month, 0)).getUTCDate()
+  return `${pad(target, 4)}-${pad(month)}-${pad(Math.min(day, lastDay))}`
+}
+
+/** Month `YYYY-MM` shifted by `months` (negative goes back). */
+export function shiftMonth(month: string, months: number): string {
+  const [year = 0, m = 1] = month.split('-').map(Number)
+  const index = year * 12 + (m - 1) + months
+  return `${pad(Math.floor(index / 12), 4)}-${pad((index % 12) + 1)}`
+}
+
+/** `count` consecutive months starting at `month`. */
+export function monthRange(month: string, count: number): string[] {
+  return Array.from({ length: Math.max(0, count) }, (_, i) => shiftMonth(month, i))
+}

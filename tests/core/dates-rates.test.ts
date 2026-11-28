@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isIsoDate, manilaDate, manilaMonth } from '../../src/core/dates'
+import { addYears, isIsoDate, manilaDate, manilaMonth, monthRange, shiftMonth } from '../../src/core/dates'
 import { CASH_DIVIDEND_FINAL_TAX_RESIDENT_INDIVIDUAL, rateOn, STOCK_TRANSACTION_TAX, type RatePeriod } from '../../src/core/rates'
 
 describe('manilaDate', () => {
@@ -14,6 +14,26 @@ describe('manilaDate', () => {
 
   it('derives the Manila month on the 1st before 08:00', () => {
     expect(manilaMonth(new Date('2026-12-01T06:00:00+08:00'))).toBe('2026-12')
+  })
+})
+
+describe('calendar arithmetic', () => {
+  it.each([
+    ['2026-03-30', 1, '2027-03-30'],
+    ['2028-02-29', 1, '2029-02-28'],
+    ['2027-02-28', 1, '2028-02-28'],
+    ['2026-11-29', -1, '2025-11-29'],
+  ])('addYears(%s, %i) is %s', (date, years, expected) => {
+    expect(addYears(date, years)).toBe(expected)
+  })
+
+  it('shifts months across year boundaries', () => {
+    expect([shiftMonth('2026-11', -12), shiftMonth('2026-11', 2), shiftMonth('2026-01', -1)]).toEqual(['2025-11', '2027-01', '2025-12'])
+  })
+
+  it('lists consecutive months', () => {
+    expect(monthRange('2026-11', 3)).toEqual(['2026-11', '2026-12', '2027-01'])
+    expect(monthRange('2026-11', 0)).toEqual([])
   })
 })
 

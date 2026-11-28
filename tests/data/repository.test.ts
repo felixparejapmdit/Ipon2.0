@@ -6,7 +6,9 @@ import { openDatabase, type IponDatabase } from '../../src/data/db'
 import { seedDemo } from '../../src/data/demo'
 import {
   deleteCashFlowEntry,
+  deleteDividendEvent,
   deleteEvent,
+  saveDividendEvent,
   exportPayload,
   saveCashFlowEntry,
   saveSnapshot,
@@ -138,6 +140,16 @@ describe('repository', () => {
     expect((await deleteCashFlowEntry(db, 'c1'))?.id).toBe('c1')
     data = await readPortfolio(db)
     expect(data.cashFlow).toEqual([])
+  })
+
+  it('records a dividend date and deletes it with undo data', async () => {
+    const db = freshDb()
+    const record = { id: 'dv1', symbol: 'XBNK', exDate: '2026-12-10', payDate: '2026-12-28', ratePerShare: '1.30', type: 'Cash', source: 'Entered by you' }
+    await saveDividendEvent(db, record)
+    expect((await readPortfolio(db)).dividendEvents).toEqual([record])
+    expect(await deleteDividendEvent(db, 'dv1')).toEqual(record)
+    expect((await readPortfolio(db)).dividendEvents).toEqual([])
+    expect(await deleteDividendEvent(db, 'missing')).toBeUndefined()
   })
 
   it('keeps legacy allocation targets on import', async () => {

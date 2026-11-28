@@ -11,8 +11,10 @@ npm install
 npm run dev        # http://localhost:5317
 npm test           # Vitest: engine, migration, storage, forms
 npm run typecheck
-npm run build      # static build in dist/
+npm run build      # static build in dist/, with offline service worker and web app manifest
+npm run preview    # serve the build at http://localhost:4317 (service worker active here, not in dev)
 ```
+Run `npm test` from PowerShell or cmd; under Git Bash the Vitest suites fail to start (environment issue).
 
 ## Layout
 - `src/core` – financial engine (Decimal, weighted average cost), dates, dated PH rates, legacy migration, backups

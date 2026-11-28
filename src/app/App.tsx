@@ -13,6 +13,7 @@ import { ImportPage } from '../features/import/ImportPage'
 import { MorePage } from '../features/more/MorePage'
 import { OverviewPage } from '../features/overview/OverviewPage'
 import { TradeSheet } from '../features/trade/TradeSheet'
+import { usePwaUpdates } from './pwa'
 import { useRoute, type Route } from './router'
 import { AppProvider, useApp } from './state'
 
@@ -66,6 +67,7 @@ function Shell() {
   const route = useRoute()
   const { demo } = useApp()
   const main = useRef<HTMLElement>(null)
+  usePwaUpdates()
 
   useEffect(() => {
     window.scrollTo(0, 0)

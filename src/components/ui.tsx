@@ -208,8 +208,11 @@ export function Sheet({
   useEffect(() => {
     const dialog = ref.current
     if (dialog === null) return
-    if (open && !dialog.open) dialog.showModal()
-    else if (!open && dialog.open) dialog.close()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // showModal focuses the first control; a sheet can point at a safer one (Cancel) with data-autofocus.
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    } else if (!open && dialog.open) dialog.close()
   }, [open])
   return (
     <dialog

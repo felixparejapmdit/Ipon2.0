@@ -84,7 +84,7 @@ export function Sidebar({ route }: { readonly route: Route }) {
     )
   }
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 py-6 print:hidden lg:flex">
+    <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 py-6 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] print:hidden lg:flex">
       <a href={href.overview} className="mb-7 inline-flex px-2" aria-label="IPON home">
         <Logo />
       </a>

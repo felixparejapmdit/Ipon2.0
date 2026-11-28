@@ -109,6 +109,23 @@ describe('syncOnce', () => {
     expect(await syncOnce(a, cloud)).toMatchObject({ pushed: 0, duplicates: 1, conflicts: 0 })
     expect([cloud.docs.get('events/e1')?.rev, a.box.length, await a.rev('events', 'e1')]).toEqual([1, 0, 1])
   })
+
+  it('treats an upload the cloud already has as in sync, not as a conflict', async () => {
+    // Turning sync off and on again, or a second device with the same backup or import, uploads records the cloud already has.
+    const cloud = new MemoryCloud()
+    const [a, b] = [new MemoryLocal('a'), new MemoryLocal('b')]
+    a.write('events', 'e1', { ...trade('100'), createdAt: '2026-11-28T09:00:00+08:00' }, 1)
+    a.write('events', 'e2', trade('200'), 1)
+    await syncOnce(a, cloud)
+    a.write('events', 'e2', null, 2)
+    await syncOnce(a, cloud)
+    const { price, ...rest } = trade('100')
+    // The same trade with its keys in another order, recorded on this device at another time.
+    b.write('events', 'e1', { createdAt: '2026-11-29T10:00:00+08:00', price, ...rest }, 3)
+    b.write('events', 'e2', null, 3)
+    expect(await syncOnce(b, cloud)).toMatchObject({ pushed: 0, conflicts: 0, duplicates: 2 })
+    expect([b.box.length, await b.rev('events', 'e1'), await b.rev('events', 'e2'), cloud.docs.get('events/e1')?.rev]).toEqual([0, 1, 2, 1])
+  })
 })
 
 describe('canSync', () => {

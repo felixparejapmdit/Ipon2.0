@@ -76,6 +76,16 @@ describe('repository', () => {
     expect(data.importBatches[0]?.counts).toEqual(migrated.counts)
   })
 
+  it('gives imported dividend dates the same ids on every device, so syncing two imports of one file never doubles them', async () => {
+    const [a, b] = [freshDb(), freshDb()]
+    const repeated = { ...legacy, sheetDivEvents: [...legacy.sheetDivEvents, ...legacy.sheetDivEvents] }
+    await importFixture(a, repeated, 'batch-a')
+    await importFixture(b, repeated, 'batch-b')
+    const ids = async (db: IponDatabase) => (await readPortfolio(db)).dividendEvents.map((e) => e.id).sort()
+    expect(await ids(a)).toEqual(['legacy-dividend-XBNK-2025-03-10', 'legacy-dividend-XBNK-2025-03-10-dup2'])
+    expect(await ids(b)).toEqual(await ids(a))
+  })
+
   it('replaces the previous portfolio on a new import but keeps every raw import', async () => {
     const db = freshDb()
     await importFixture(db)

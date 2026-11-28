@@ -5,8 +5,20 @@ export interface SyncReport {
   readonly pulled: number
   /** Ledger edits held for the owner because the cloud changed meanwhile. */
   readonly conflicts: number
-  /** Uploads that had already landed before a lost response; recognised by opId, not applied twice. */
+  /** Uploads the cloud already had: one that landed before a lost response (same opId), or the same record. */
   readonly duplicates: number
+}
+
+/**
+ * Same record whatever the key order. createdAt only says when a device first saved it, so two devices
+ * holding the same trade (one backup or import on both, or sync turned off and on) are in sync, not in conflict.
+ */
+const sameRecord = (a: unknown, b: unknown): boolean => {
+  const canonical = (value: unknown) =>
+    JSON.stringify(value, (key, v: unknown) =>
+      key === 'createdAt' ? undefined : v !== null && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) : v,
+    )
+  return canonical(a) === canonical(b)
 }
 
 /**
@@ -23,7 +35,7 @@ export async function syncOnce(local: LocalPort, cloud: CloudPort): Promise<Sync
     const { collection, docId, opId, data, at } = entry
     let result = await cloud.commit({ collection, docId, baseRev: await local.rev(collection, docId), opId, data, at })
 
-    if (!result.ok && result.current.opId === opId) {
+    if (!result.ok && (result.current.opId === opId || sameRecord(result.current.data, data))) {
       await local.setRev(collection, docId, result.current.rev)
       await local.removeOutbox(entry.seq)
       duplicates++

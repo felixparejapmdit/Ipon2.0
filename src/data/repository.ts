@@ -152,7 +152,16 @@ export async function importLegacy(db: IponDatabase, migrated: MigratedPortfolio
     await db.cashFlow.bulkPut([...migrated.cashFlow])
     await db.snapshots.bulkPut([...migrated.snapshots])
     await db.dividendYearTotals.bulkPut([...migrated.dividendYearTotals])
-    await db.dividendEvents.bulkPut(migrated.dividendEvents.map((event, index) => ({ ...event, id: `${batch.id}-dividend-${index}` })))
+    // Ids come from the content, so the same file imported on two devices syncs without doubling any dividend date.
+    const seen = new Map<string, number>()
+    await db.dividendEvents.bulkPut(
+      migrated.dividendEvents.map((event) => {
+        const base = `legacy-dividend-${event.symbol}-${event.exDate}`
+        const count = (seen.get(base) ?? 0) + 1
+        seen.set(base, count)
+        return { ...event, id: count === 1 ? base : `${base}-dup${count}` }
+      }),
+    )
     await db.settings.put({ key: 'cash', value: migrated.cash })
     await db.settings.put({ key: 'targets', value: migrated.targets.map((t) => ({ symbol: t.symbol, weightPct: t.weightPct })) })
     await db.importBatches.put({

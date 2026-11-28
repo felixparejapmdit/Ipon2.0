@@ -125,7 +125,7 @@ export function MorePage() {
         title="Delete all data on this device?"
         footer={
           <div className="flex gap-2">
-            <Button className="flex-1" onClick={() => setConfirmDelete(false)} autoFocus>
+            <Button className="flex-1" onClick={() => setConfirmDelete(false)} data-autofocus>
               Cancel
             </Button>
             <Button

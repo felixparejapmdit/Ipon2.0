@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { CloudOff, RefreshCw } from 'lucide-react'
 import { useApp } from '../../app/state'
+import { parseDecimal } from '../../core/decimal'
 import { CLOUD_CONFIG } from '../../data/firebaseConfig'
+import { formatDate, formatPeso, formatShares } from '../../lib/format'
 import { bindSync, syncBinding, unbindSync } from '../../data/repository'
 import { dexieLocal } from '../../data/syncLocal'
 import { Badge, Button, Card, EmptyState, Field, PageHeader, Sheet, Skeleton } from '../../components/ui'
@@ -32,12 +34,22 @@ const ago = (time: number | null) => {
   return minutes < 1 ? 'just now' : minutes === 1 ? '1 minute ago' : minutes < 60 ? `${minutes} minutes ago` : new Date(time).toLocaleString('en-PH')
 }
 
+/** A peso amount as the app shows it; sub-centavo values stay exact so two versions never look the same when they differ. */
+const exactPeso = (value: unknown): string => {
+  const parsed = parseDecimal(String(value))
+  return parsed === null ? String(value) : parsed.decimalPlaces() > 2 ? `₱${parsed.toString()}` : formatPeso(parsed)
+}
+
 /** A short human description of a held record, for choosing between the two versions. */
 function describe(data: unknown): string {
   if (data === null || typeof data !== 'object') return 'Deleted'
   const d = data as Record<string, unknown>
-  if (d['kind'] === 'TRADE') return `${String(d['side']) === 'SELL' ? 'Sell' : 'Buy'} ${String(d['quantity'])} ${String(d['symbol'])} at ₱${String(d['price'])} on ${String(d['date'])}${d['fees'] !== undefined ? `, fees ₱${String(d['fees'])}` : ''}`
-  if (typeof d['ratePerShare'] === 'string') return `${String(d['symbol'])} ₱${String(d['ratePerShare'])} a share, ex ${String(d['exDate'])}, pays ${String(d['payDate'])}`
+  if (d['kind'] === 'TRADE') {
+    const quantity = parseDecimal(String(d['quantity']))
+    const fees = parseDecimal(String(d['fees']))
+    return `${String(d['side']) === 'SELL' ? 'Sell' : 'Buy'} ${quantity === null ? String(d['quantity']) : formatShares(quantity)} ${String(d['symbol'])} at ${exactPeso(d['price'])} on ${formatDate(String(d['date']))}${fees !== null && !fees.isZero() ? `, fees ${exactPeso(d['fees'])}` : ''}`
+  }
+  if (typeof d['ratePerShare'] === 'string') return `${String(d['symbol'])} ${exactPeso(d['ratePerShare'])} a share, ex ${formatDate(String(d['exDate']))}, pays ${formatDate(String(d['payDate']))}`
   return `${String(d['symbol'] ?? d['id'] ?? 'Record')} (${Object.keys(d).length} details)`
 }
 
@@ -169,6 +181,7 @@ export function AccountPage() {
     try {
       await bindSync(db, user.uid)
       setSyncStatus({ bound: user.uid })
+      await refreshCounts(db)
       startAutoSync(db, kit, user.uid)
       notify('Sync is on for this device.')
     } finally {
@@ -290,7 +303,13 @@ export function AccountPage() {
                 </div>
                 {status.message !== null && <p className="mt-2 text-sm text-warn">{status.message}</p>}
                 <p className="mt-2 text-sm text-muted">
-                  {status.pending === 0 ? 'Everything on this device is uploaded.' : `${status.pending} ${status.pending === 1 ? 'change is' : 'changes are'} waiting to upload.`}
+                  {status.phase === 'syncing'
+                    ? 'Syncing with your account…'
+                    : status.pending > 0
+                      ? `${status.pending} ${status.pending === 1 ? 'change is' : 'changes are'} waiting to upload.`
+                      : status.lastSynced !== null
+                        ? 'Everything on this device is uploaded.'
+                        : 'Not synced yet.'}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button disabled={status.phase === 'syncing'} onClick={() => void syncNow(db, kit, user.uid)}>
@@ -351,7 +370,7 @@ export function AccountPage() {
         title={confirm === 'signout' ? 'Sign out?' : confirm === 'erase' ? 'Delete your cloud copy?' : 'Delete your account?'}
         footer={
           <div className="flex gap-2">
-            <Button className="flex-1" autoFocus onClick={() => setConfirm(null)}>
+            <Button className="flex-1" data-autofocus onClick={() => setConfirm(null)}>
               Cancel
             </Button>
             <Button variant={confirm === 'signout' ? 'primary' : 'danger'} className="flex-1" disabled={busy} onClick={() => void confirmed()}>

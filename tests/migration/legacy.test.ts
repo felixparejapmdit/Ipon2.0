@@ -191,6 +191,25 @@ describe('migrateLegacy — validation and flags', () => {
     expect(result.cash).toBe('0')
   })
 
+  it('skips corrupt dividend, cash-flow, history and target entries with a flag each', () => {
+    const result = migrateLegacy(
+      {
+        sheetDivEvents: [{ sym: 'OK1', exDate: '2025-01-01', payDate: 'soon', rate: 1 }],
+        divCalendar: { OK2: { exDate: '2025-01-01', payDate: '2025-01-20', rate: 'tbd' } },
+        expenses: [{ id: 1, date: '2025-01-01', amount: -5 }],
+        income: 'monthly',
+        snapshots: 'daily',
+        targets: { OK3: 'half' },
+        dividendsByStock: ['x'],
+      },
+      OPTIONS,
+    )
+    expect(result.dividendEvents).toEqual([])
+    expect(result.cashFlow).toEqual([])
+    expect(result.targets).toEqual([])
+    expect(result.flags.filter((f) => f.code === 'INVALID_FIELD')).toHaveLength(7)
+  })
+
   it('keeps negative cash but flags it', () => {
     const result = migrateLegacy({ txs: [], cash: -500 }, OPTIONS)
     expect(result.cash).toBe('-500')

@@ -35,6 +35,7 @@ ID, date, status, context, options, chosen approach, rationale, consequences, ow
 | D-016 | Approved | Repository stays public; planning docs on `develop/ipon-v2` stay local until the owner asks to push | Owner reply (Q-05) |
 | D-017 | Approved | v2 will run at the current address (same origin), so it can read the legacy `pse-v3` data in the browser and migrate without a file | Owner reply (Q-06) |
 | D-018 | Done | IPON 2.0 development moves to the new public repo https://github.com/felixparejapmdit/Ipon2.0 (`main` ← `develop/ipon-v2`, history kept); the legacy repo keeps serving the live app. A Pages site there would share the origin `felixparejapmdit.github.io`, so in-browser migration from the legacy app still works. No v2 deployment yet (launch gate) | Owner message 2026-11-28; push 7b46f80 |
+| D-019 | Done | Local dev and preview servers use project-specific ports 5317 and 4317 with `strictPort` (a clash fails instead of silently moving), so IPON never shares Vite's default 5173/4173 with other local apps | Owner message 2026-11-28 ("make sure the port is unique"); `vite.config.ts` |
 | D-009 | Adopted (docs/08 policy) | Engine rounding: decimal.js with 40 significant digits, half-up; no rounding inside calculations; full liquidation removes the whole remaining basis; presentation rounds to centavos. Missing prices are unknown; oversells are rejected; entitlement requires shares held before the ex-date | docs/evidence/stage-01-engine.tdd.md |
 
 ## Open questions for the owner (2026-11-28)

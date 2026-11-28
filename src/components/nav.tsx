@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Eye, EyeOff, FileText, FlaskConical, HandCoins, History, Landmark, LayoutDashboard, LayoutGrid, Plus, Scale, Settings2, Upload, Wallet, X, type LucideIcon } from 'lucide-react'
+import { BriefcaseBusiness, Eye, EyeOff, FileText, FlaskConical, HandCoins, HeartPulse, History, Landmark, LayoutDashboard, LayoutGrid, Plus, Scale, Settings2, Upload, Wallet, X, type LucideIcon } from 'lucide-react'
 import { href, type Route } from '../app/router'
 import { useApp } from '../app/state'
 import { Button, IconButton, cn } from './ui'
@@ -30,6 +30,7 @@ const PORTFOLIO: readonly NavItem[] = [
   { name: 'holdings', label: 'Holdings', href: href.holdings, icon: BriefcaseBusiness },
   { name: 'activity', label: 'Activity', href: href.activity, icon: History },
   { name: 'dividends', label: 'Dividends', href: href.dividends, icon: HandCoins },
+  { name: 'health', label: 'Health', href: href.health, icon: HeartPulse },
   { name: 'rebalance', label: 'Rebalance', href: href.rebalance, icon: Scale },
   { name: 'simulator', label: 'What-if', href: href.simulator, icon: FlaskConical },
 ]
@@ -125,7 +126,7 @@ export function TopBar() {
 export function BottomNav({ route }: { readonly route: Route }) {
   const { openTrade } = useApp()
   const item = (name: Route['name'] | 'more-group', label: string, target: string, Icon: LucideIcon) => {
-    const active = name === 'more-group' ? ['more', 'activity', 'import', 'cashflow', 'networth', 'report', 'rebalance', 'simulator'].includes(route.name) : route.name === name
+    const active = name === 'more-group' ? ['more', 'activity', 'import', 'cashflow', 'networth', 'report', 'rebalance', 'simulator', 'health'].includes(route.name) : route.name === name
     return (
       <a
         href={target}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, Download, FileText, FlaskConical, History, Landmark, Scale, Sparkles, Upload, Wallet, type LucideIcon } from 'lucide-react'
+import { ChevronRight, Download, FileText, FlaskConical, HeartPulse, History, Landmark, Scale, Sparkles, Upload, Wallet, type LucideIcon } from 'lucide-react'
 import { href } from '../../app/router'
 import { useApp, type ThemeChoice } from '../../app/state'
 import { manilaDate } from '../../core/dates'
@@ -49,6 +49,7 @@ export function MorePage() {
         <Shortcut icon={Wallet} label="Cash flow" target={href.cashflow} />
         <Shortcut icon={Landmark} label="Net worth" target={href.networth} />
         <Shortcut icon={FileText} label="Annual report" target={href.report} />
+        <Shortcut icon={HeartPulse} label="Portfolio health" target={href.health} />
         <Shortcut icon={Scale} label="Rebalance" target={href.rebalance} />
         <Shortcut icon={FlaskConical} label="What-if" target={href.simulator} />
       </div>

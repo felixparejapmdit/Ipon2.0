@@ -179,6 +179,15 @@ export async function deleteCashFlowEntry(db: IponDatabase, id: string): Promise
   })
 }
 
+/** Sets or clears (empty text) a stock's sector, keeping the rest of its profile. */
+export async function setSector(db: IponDatabase, symbol: string, sector: string): Promise<void> {
+  await db.transaction('rw', db.profiles, async () => {
+    const { sector: _old, ...rest } = (await db.profiles.get(symbol)) ?? { symbol }
+    const value = sector.trim()
+    await db.profiles.put(value === '' ? { ...rest, symbol } : { ...rest, symbol, sector: value })
+  })
+}
+
 /** Saves a dividend date (declared or paid), replacing a record with the same id. */
 export async function saveDividendEvent(db: IponDatabase, record: StoredDividendEvent): Promise<void> {
   await db.dividendEvents.put(record)

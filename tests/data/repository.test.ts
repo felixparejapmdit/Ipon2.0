@@ -10,6 +10,7 @@ import {
   deleteDividendEvent,
   deleteEvent,
   saveDividendEvent,
+  setSector,
   exportPayload,
   saveCashFlowEntry,
   saveSnapshot,
@@ -141,6 +142,19 @@ describe('repository', () => {
     expect((await deleteCashFlowEntry(db, 'c1'))?.id).toBe('c1')
     data = await readPortfolio(db)
     expect(data.cashFlow).toEqual([])
+  })
+
+  it('sets a sector without losing the rest of the profile, and clears it on empty input', async () => {
+    const db = freshDb()
+    await db.profiles.put({ symbol: 'XBNK', name: 'Bank (fictional)', color: '#123456' })
+    await setSector(db, 'XBNK', ' Financials ')
+    await setSector(db, 'XNEW', 'Property')
+    let data = await readPortfolio(db)
+    expect(data.profiles['XBNK']).toEqual({ name: 'Bank (fictional)', color: '#123456', sector: 'Financials' })
+    expect(data.profiles['XNEW']).toEqual({ sector: 'Property' })
+    await setSector(db, 'XBNK', '  ')
+    data = await readPortfolio(db)
+    expect(data.profiles['XBNK']).toEqual({ name: 'Bank (fictional)', color: '#123456' })
   })
 
   it('records a dividend date and deletes it with undo data', async () => {

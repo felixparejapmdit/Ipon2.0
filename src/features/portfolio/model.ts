@@ -53,25 +53,21 @@ export interface PortfolioView {
 const PALETTE = ['#5b8def', '#f0b429', '#34d399', '#f472b6', '#a78bfa', '#22d3ee', '#fb923c', '#94a3b8']
 const HEX = /^#[0-9a-f]{6}$/i
 
-function paletteColor(symbol: string): string {
-  let hash = 0
-  for (const char of symbol) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return PALETTE[hash % PALETTE.length] ?? '#94a3b8'
-}
-
 export function buildPortfolioView(input: PortfolioInput): PortfolioView {
   const ledger = computeLedger(input.events)
   const summary = valuePortfolio(ledger, input.quotes)
   const dividends = input.dividendYearTotals.reduce((sum, row) => sum.plus(parseDecimal(row.amount) ?? ZERO), ZERO)
 
-  const holdings = summary.holdings
-    .map((holding): HoldingView => {
+  // Colors follow rank by amount invested so neighbouring holdings never share a color.
+  const holdings = [...summary.holdings]
+    .sort((a, b) => b.costBasis.cmp(a.costBasis) || (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0))
+    .map((holding, index): HoldingView => {
       const profile = input.profiles[holding.symbol]
       return {
         symbol: holding.symbol,
         name: profile?.name ?? null,
         sector: profile?.sector ?? null,
-        color: profile?.color !== undefined && HEX.test(profile.color) ? profile.color : paletteColor(holding.symbol),
+        color: profile?.color !== undefined && HEX.test(profile.color) ? profile.color : (PALETTE[index % PALETTE.length] ?? '#94a3b8'),
         quantity: holding.quantity,
         averageCost: holding.averageCost,
         costBasis: holding.costBasis,
@@ -82,7 +78,6 @@ export function buildPortfolioView(input: PortfolioInput): PortfolioView {
         weight: summary.costBasis.isZero() ? ZERO : holding.costBasis.div(summary.costBasis),
       }
     })
-    .sort((a, b) => b.costBasis.cmp(a.costBasis) || (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0))
 
   return {
     holdings,

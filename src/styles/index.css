@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light theme tokens (docs/03). Text pairs meet WCAG AA on --surface and --bg. */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --line: #e1e6ee;
+  --line-strong: #c9d2de;
+  --ink: #0b1220;
+  --muted: #4e596b;
+  --subtle: #667085;
+  --gold: #f0b429;
+  --on-gold: #1a1204;
+  --gold-ink: #8a5a00;
+  --gold-soft: rgba(240, 180, 41, 0.18);
+  --accent: #2563eb;
+  --accent-ink: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --gain: #047857;
+  --gain-soft: rgba(4, 120, 87, 0.1);
+  --loss: #be123c;
+  --on-loss: #ffffff;
+  --loss-soft: rgba(190, 18, 60, 0.08);
+  --warn: #9a4a06;
+  --warn-soft: rgba(180, 83, 9, 0.1);
+  --focus: #1d4ed8;
+  --scrim: rgba(11, 18, 32, 0.45);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+
+/* Dark theme tokens: midnight navy, gold brand, gains/losses with sign and icon. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e1a;
+  --surface: #121a2c;
+  --surface-2: #1a2337;
+  --line: #222c43;
+  --line-strong: #33405c;
+  --ink: #eef2f8;
+  --muted: #a3aec2;
+  --subtle: #8692aa;
+  --gold: #f0b429;
+  --on-gold: #1a1204;
+  --gold-ink: #f5c451;
+  --gold-soft: rgba(240, 180, 41, 0.14);
+  --accent: #3b82f6;
+  --accent-ink: #8ab8ff;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --gain: #34d399;
+  --gain-soft: rgba(52, 211, 153, 0.12);
+  --loss: #fb7185;
+  --on-loss: #2a0710;
+  --loss-soft: rgba(251, 113, 133, 0.12);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --focus: #f5c451;
+  --scrim: rgba(2, 4, 10, 0.66);
+  --card-shadow: none;
+}
+
+@theme inline {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-gold: var(--gold);
+  --color-on-gold: var(--on-gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-soft: var(--gold-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-on-loss: var(--on-loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-focus: var(--focus);
+  --shadow-card: var(--card-shadow);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  button,
+  a,
+  label,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  a[href],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  /* Grid tracks default to min-content; let children shrink so long names truncate instead of overflowing. */
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility font-wide {
+  font-stretch: 112%;
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, var(--line-strong) 0 3px, transparent 3px 7px);
+}
+
+/* Native <dialog> used as a bottom sheet on phones and a centered panel on larger screens. */
+dialog.sheet::backdrop {
+  background: var(--scrim);
+}
+dialog.sheet[open] {
+  animation: sheet-in 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+
+.toast-in {
+  animation: toast-in 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes toast-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

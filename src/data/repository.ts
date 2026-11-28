@@ -13,6 +13,13 @@ export interface PortfolioData {
   readonly dividendEvents: readonly StoredDividendEvent[]
   readonly cash: string
   readonly importBatches: readonly ImportBatch[]
+  /** Allocation targets as percentages of the portfolio. */
+  readonly targets: readonly Target[]
+}
+
+export interface Target {
+  readonly symbol: string
+  readonly weightPct: string
 }
 
 export interface PortfolioPayload extends Omit<PortfolioData, 'quotes'> {
@@ -37,12 +44,17 @@ const allTables = (db: IponDatabase) => [
 async function clearPortfolio(db: IponDatabase): Promise<void> {
   await Promise.all([
     db.events.clear(), db.quotes.clear(), db.profiles.clear(), db.cashFlow.clear(), db.snapshots.clear(),
-    db.dividendYearTotals.clear(), db.dividendEvents.clear(), db.settings.delete('cash'),
+    db.dividendYearTotals.clear(), db.dividendEvents.clear(), db.settings.delete('cash'), db.settings.delete('targets'),
   ])
 }
 
+const asTargets = (value: unknown): Target[] =>
+  Array.isArray(value)
+    ? value.filter((t): t is Target => isRecord(t) && typeof t['symbol'] === 'string' && typeof t['weightPct'] === 'string')
+    : []
+
 export async function readPortfolio(db: IponDatabase): Promise<PortfolioData> {
-  const [events, quotes, profiles, cashFlow, snapshots, dividendYearTotals, dividendEvents, cash, importBatches] = await Promise.all([
+  const [events, quotes, profiles, cashFlow, snapshots, dividendYearTotals, dividendEvents, cash, importBatches, targets] = await Promise.all([
     db.events.orderBy('date').toArray(),
     db.quotes.orderBy('id').toArray(),
     db.profiles.toArray(),
@@ -52,8 +64,10 @@ export async function readPortfolio(db: IponDatabase): Promise<PortfolioData> {
     db.dividendEvents.orderBy('payDate').toArray(),
     db.settings.get('cash'),
     db.importBatches.orderBy('importedAt').toArray(),
+    db.settings.get('targets'),
   ])
   return {
+    targets: asTargets(targets?.value),
     events,
     quotes,
     profiles: Object.fromEntries(profiles.map(({ symbol, ...profile }) => [symbol, profile])),
@@ -78,6 +92,7 @@ export async function importLegacy(db: IponDatabase, migrated: MigratedPortfolio
     await db.dividendYearTotals.bulkPut([...migrated.dividendYearTotals])
     await db.dividendEvents.bulkPut(migrated.dividendEvents.map((event, index) => ({ ...event, id: `${batch.id}-dividend-${index}` })))
     await db.settings.put({ key: 'cash', value: migrated.cash })
+    await db.settings.put({ key: 'targets', value: migrated.targets.map((t) => ({ symbol: t.symbol, weightPct: t.weightPct })) })
     await db.importBatches.put({
       id: batch.id,
       importedAt: batch.importedAt,
@@ -146,8 +161,31 @@ export async function restorePayload(db: IponDatabase, payload: unknown): Promis
     await db.dividendYearTotals.bulkPut([...payload.dividendYearTotals])
     await db.dividendEvents.bulkPut([...payload.dividendEvents])
     await db.settings.put({ key: 'cash', value: payload.cash })
+    await db.settings.put({ key: 'targets', value: asTargets((payload as { readonly targets?: unknown }).targets) })
     await db.importBatches.bulkPut([...payload.importBatches])
   })
+}
+
+export async function saveCashFlowEntry(db: IponDatabase, entry: CashFlowEntry): Promise<void> {
+  await db.cashFlow.put(entry)
+}
+
+/** Deletes an income or expense entry and returns it so the caller can offer undo. */
+export async function deleteCashFlowEntry(db: IponDatabase, id: string): Promise<CashFlowEntry | undefined> {
+  return db.transaction('rw', db.cashFlow, async () => {
+    const entry = await db.cashFlow.get(id)
+    if (entry !== undefined) await db.cashFlow.delete(id)
+    return entry
+  })
+}
+
+/** Saves the net worth snapshot for a date, replacing an earlier one for the same date. */
+export async function saveSnapshot(db: IponDatabase, snapshot: NetWorthSnapshot): Promise<void> {
+  await db.snapshots.put(snapshot)
+}
+
+export async function setTargets(db: IponDatabase, targets: readonly Target[]): Promise<void> {
+  await db.settings.put({ key: 'targets', value: targets.map((t) => ({ symbol: t.symbol, weightPct: t.weightPct })) })
 }
 
 /** Removes every record on this device for this database, including import archives. */

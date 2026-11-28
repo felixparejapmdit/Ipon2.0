@@ -5,8 +5,12 @@ import { migrateLegacy } from '../../src/core/migration/legacy'
 import { openDatabase, type IponDatabase } from '../../src/data/db'
 import { seedDemo } from '../../src/data/demo'
 import {
+  deleteCashFlowEntry,
   deleteEvent,
   exportPayload,
+  saveCashFlowEntry,
+  saveSnapshot,
+  setTargets,
   importLegacy,
   nextSequence,
   readPortfolio,
@@ -118,6 +122,28 @@ describe('repository', () => {
     if (verified.ok) await restorePayload(target, verified.envelope.payload)
     const strip = (d: Awaited<ReturnType<typeof readPortfolio>>) => ({ ...d, quotes: d.quotes.map(({ id: _id, ...q }) => q) })
     expect(strip(await readPortfolio(target))).toEqual(strip(await readPortfolio(source)))
+  })
+
+  it('saves and deletes cash-flow entries, snapshots and targets', async () => {
+    const db = freshDb()
+    const entry = { id: 'c1', kind: 'expense', date: '2026-11-05', category: 'Rent', description: 'Rent', amount: '18000', recurring: true, notes: '' } as const
+    await saveCashFlowEntry(db, entry)
+    await saveSnapshot(db, { date: '2026-11-28', cash: '1000', investmentValue: '5000', netWorth: '6000' })
+    await saveSnapshot(db, { date: '2026-11-28', cash: '1000', investmentValue: '5500', netWorth: '6500' })
+    await setTargets(db, [{ symbol: 'XBNK', weightPct: '40' }])
+    let data = await readPortfolio(db)
+    expect(data.cashFlow).toEqual([entry])
+    expect(data.snapshots.map((s) => s.netWorth)).toEqual(['6500'])
+    expect(data.targets).toEqual([{ symbol: 'XBNK', weightPct: '40' }])
+    expect((await deleteCashFlowEntry(db, 'c1'))?.id).toBe('c1')
+    data = await readPortfolio(db)
+    expect(data.cashFlow).toEqual([])
+  })
+
+  it('keeps legacy allocation targets on import', async () => {
+    const db = freshDb()
+    await importFixture(db, { ...legacy, targets: { XBNK: 30 } })
+    expect((await readPortfolio(db)).targets).toEqual([{ symbol: 'XBNK', weightPct: '30' }])
   })
 
   it('refuses a restore payload with the wrong shape', async () => {

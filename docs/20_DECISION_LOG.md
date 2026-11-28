@@ -43,6 +43,10 @@ ID, date, status, context, options, chosen approach, rationale, consequences, ow
 | D-024 | Done | Demo dividend data: fictional quarterly and semi-annual payments, one paid this month, one declared and one with its ex-date ahead, so the demo shows every state; demo year totals changed to what those dates add up to (2025 ₱561.60, 2026 ₱6,966.00), which also lowers the demo Overview's dividend figure | `src/data/demo.ts`; test "keeps the demo year totals equal…" |
 | D-025 | Proposed (owner review) | Portfolio Health Score: four checks of 25 points, linear between published thresholds — largest holding 20% (full) to 60% (none), largest sector 35% to 80%, dividends in 6 of the past 12 months for full marks, total distance from Rebalance targets 0% to 30%; weights use market value when every holding is priced, else amounts invested; a check without data is left out and the score rescaled with coverage shown; bands Strong ≥80, Fair ≥60, Needs attention ≥40, Weak below; wording describes spread, not advice. Owners can add a sector inline (PSE sector names suggested, free text allowed) | `src/core/calculations/health.ts`, tests |
 | D-026 | Proposed (owner review) | Financial Freedom Journey: required capital = monthly goal × 12 ÷ (yield × (1 − final tax)); yearly projection worked out at each year's end with price change, monthly additions and optional reinvestment; range at ±1 yield point; 50-year horizon; default yield is the portfolio's own (last-12-month dividends ÷ value of priced holdings), default starting value excludes unpriced holdings; scenario inputs are per-device planning preferences kept in localStorage (separate for the demo), not records, so they are not in backups | `src/core/calculations/freedom.ts`, tests |
+| D-028 | Approved | Cloud for Stage 04: Firebase on the free Spark plan (Auth + Firestore). The owner creates the project and shares the web app config (public identifiers, not secrets). Cloud Functions need Blaze and wait for an explicit upgrade decision | Owner answer 2026-11-29 |
+| D-029 | Approved | Tooling: `firebase` SDK (approved stack) and `firebase-tools` CLI for local emulator tests of sync and security rules, plus the Java runtime the emulators need; no Firebase MCP (Q-09 answered for Firebase) | Owner answer 2026-11-29 |
+| D-030 | Approved (plan) | Payments for Stage 06: PayMongo (GCash, Maya, cards, peso billing). Activation, pricing and legal review return to the owner before anything goes live | Owner answer 2026-11-29 |
+| D-031 | Approved | Launch hosting: Firebase Hosting with the owner's own domain (Q-10 closed). The address changes, so users move once with a guided export and import; supersedes D-017's same-address plan for launch | Owner answer 2026-11-29 |
 | D-027 | Done | What-If Simulator scope: "buy more / average down" and "price move" scenarios; the hypothetical buy runs through the real ledger on a copy and nothing is saved; "Record this buy" only opens the trade sheet for that stock. Contributions and reinvestment over years live in the Freedom Journey, which shares that question | `src/core/calculations/whatIf.ts`, tests |
 | D-009 | Adopted (docs/08 policy) | Engine rounding: decimal.js with 40 significant digits, half-up; no rounding inside calculations; full liquidation removes the whole remaining basis; presentation rounds to centavos. Missing prices are unknown; oversells are rejected; entitlement requires shares held before the ex-date | docs/evidence/stage-01-engine.tdd.md |
 
@@ -51,11 +55,11 @@ ID, date, status, context, options, chosen approach, rationale, consequences, ow
 |---|---|
 | Q-01 | Resolved 2026-11-28: no Vercel deployment exists. |
 | Q-02 | Resolved 2026-11-28: approved and deployed (D-015). |
-| Q-10 | Same address (D-017) means GitHub Pages, whose terms discourage running a commercial SaaS, while PLAN names Firebase Hosting for production. Choose before Stage 08: stay on GitHub Pages for the free tier, or move to Firebase/custom domain with a guided export-import step. |
+| Q-10 | Resolved 2026-11-29: Firebase Hosting with the owner's domain (D-031). |
 | Q-03 | Are the legacy demo trades real holdings? If yes, they are public in the deployed source and history. |
 | Q-04 | Is `PSE_DIVIDEND_DATABASE` sourced from real disclosures? If not, remove rather than relabel. |
 | Q-05 | Repository visibility before pushing docs or branches (public repo; Pages serves `main`). |
 | Q-06 | v2 origin: same origin (automatic local migration) or a new Firebase domain (manual export/import)? |
 | Q-07 | Free vs Pro for generic CSV/Excel import and the personalized dashboard. |
 | Q-08 | Approve the project skills proposal in docs/22? |
-| Q-09 | Approve MCP additions (Firebase, shadcn) and fixes (GitHub token, Vercel authorization)? |
+| Q-09 | Partly resolved 2026-11-29: no Firebase MCP; SDK + CLI approved (D-029). Still open: shadcn MCP, GitHub token fix, Vercel authorization. |

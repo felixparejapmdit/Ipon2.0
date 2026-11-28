@@ -20,6 +20,7 @@ const screens = {
   networth: () => import('../features/networth/NetWorthPage'),
   report: () => import('../features/report/ReportPage'),
   rebalance: () => import('../features/rebalance/RebalancePage'),
+  simulator: () => import('../features/simulator/SimulatorPage'),
 }
 const HoldingsPage = lazy(() => screens.holdings().then((m) => ({ default: m.HoldingsPage })))
 const ActivityPage = lazy(() => screens.activity().then((m) => ({ default: m.ActivityPage })))
@@ -30,6 +31,7 @@ const CashFlowPage = lazy(() => screens.cashflow().then((m) => ({ default: m.Cas
 const NetWorthPage = lazy(() => screens.networth().then((m) => ({ default: m.NetWorthPage })))
 const ReportPage = lazy(() => screens.report().then((m) => ({ default: m.ReportPage })))
 const RebalancePage = lazy(() => screens.rebalance().then((m) => ({ default: m.RebalancePage })))
+const SimulatorPage = lazy(() => screens.simulator().then((m) => ({ default: m.SimulatorPage })))
 
 /** A screen's code failed to download (e.g. first visit, then offline); storage was never touched. */
 const isChunkError = (error: Error) => /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(error.message)
@@ -88,6 +90,8 @@ function Page({ route }: { readonly route: Route }) {
       return <ReportPage />
     case 'rebalance':
       return <RebalancePage />
+    case 'simulator':
+      return <SimulatorPage />
   }
 }
 

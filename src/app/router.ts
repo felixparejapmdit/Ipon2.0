@@ -11,6 +11,7 @@ export type Route =
   | { readonly name: 'networth' }
   | { readonly name: 'report' }
   | { readonly name: 'rebalance' }
+  | { readonly name: 'simulator' }
 
 /** Hash routes keep every screen deep-linkable on any static host, with no server rewrites. */
 export function parseRoute(hash: string): Route {
@@ -34,6 +35,8 @@ export function parseRoute(hash: string): Route {
       return { name: 'report' }
     case 'rebalance':
       return { name: 'rebalance' }
+    case 'simulator':
+      return { name: 'simulator' }
     default:
       return { name: 'overview' }
   }
@@ -51,6 +54,7 @@ export const href = {
   networth: '#/networth',
   report: '#/report',
   rebalance: '#/rebalance',
+  simulator: '#/simulator',
 } as const
 
 function subscribe(onChange: () => void): () => void {

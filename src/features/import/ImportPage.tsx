@@ -9,6 +9,7 @@ import { Badge, Button, Card, EmptyState, LinkButton, PageHeader, cn } from '../
 import { formatAsOf } from '../../lib/format'
 import { usePortfolio } from '../portfolio/usePortfolio'
 import { analyzeImportText, readLegacyStorage, type ImportAnalysis } from './analyze'
+import { CsvImport } from './CsvImport'
 
 function browserLegacyData(): string | null {
   try {
@@ -115,7 +116,7 @@ export function ImportPage() {
 
   return (
     <>
-      <PageHeader title="Import data" description="Bring your records from the previous IPON app, or restore an IPON backup. Files are read on this device and never uploaded." />
+      <PageHeader title="Import data" description="Bring your records from the previous IPON app, restore an IPON backup, or add trades from a spreadsheet. Files are read on this device and never uploaded." />
       <div className="mx-auto grid max-w-2xl gap-4">
         {browserData !== null && stage.step === 'choose' && (
           <Card className="border-gold/50">
@@ -162,6 +163,7 @@ export function ImportPage() {
             )}
           </Card>
         )}
+        {stage.step === 'choose' && <CsvImport />}
 
         {stage.step === 'review' && stage.analysis.kind === 'legacy' && (
           <>

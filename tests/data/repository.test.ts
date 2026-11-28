@@ -6,6 +6,8 @@ import { migrateLegacy } from '../../src/core/migration/legacy'
 import { openDatabase, type IponDatabase } from '../../src/data/db'
 import { seedDemo } from '../../src/data/demo'
 import {
+  addTrades,
+  removeEvents,
   deleteCashFlowEntry,
   deleteDividendEvent,
   deleteEvent,
@@ -84,6 +86,18 @@ describe('repository', () => {
     const ids = async (db: IponDatabase) => (await readPortfolio(db)).dividendEvents.map((e) => e.id).sort()
     expect(await ids(a)).toEqual(['legacy-dividend-XBNK-2025-03-10', 'legacy-dividend-XBNK-2025-03-10-dup2'])
     expect(await ids(b)).toEqual(await ids(a))
+  })
+
+  it('adds imported trades all at once, refuses to overwrite, and can take them back out', async () => {
+    const db = freshDb()
+    await recordTrade(db, tradeEvent('kept', 1), NOW)
+    await addTrades(db, [tradeEvent('csv-a', 2), tradeEvent('csv-b', 3)], NOW)
+    expect((await readPortfolio(db)).events.map((e) => e.id).sort()).toEqual(['csv-a', 'csv-b', 'kept'])
+    // One clashing id fails the whole batch: nothing from it is written.
+    await expect(addTrades(db, [tradeEvent('csv-c', 4), tradeEvent('kept', 5)], NOW)).rejects.toThrow()
+    expect((await readPortfolio(db)).events).toHaveLength(3)
+    await removeEvents(db, ['csv-a', 'csv-b', 'missing'])
+    expect((await readPortfolio(db)).events.map((e) => e.id)).toEqual(['kept'])
   })
 
   it('replaces the previous portfolio on a new import but keeps every raw import', async () => {

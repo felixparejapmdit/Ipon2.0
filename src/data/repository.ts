@@ -186,6 +186,24 @@ export async function recordTrade(db: IponDatabase, event: LedgerEvent, createdA
   })
 }
 
+/** Adds imported trades in one transaction: all or nothing, and an existing id fails the whole import instead of overwriting. */
+export async function addTrades(db: IponDatabase, events: readonly LedgerEvent[], createdAt: string): Promise<void> {
+  await db.transaction('rw', withSync(db, db.events), async () => {
+    const rows = events.map((event) => ({ ...event, createdAt }))
+    await db.events.bulkAdd(rows)
+    for (const row of rows) await queue(db, 'events', row.id, row)
+  })
+}
+
+/** Removes events by id in one transaction, for undoing an import. */
+export async function removeEvents(db: IponDatabase, ids: readonly string[]): Promise<void> {
+  await db.transaction('rw', withSync(db, db.events), async () => {
+    const present = (await db.events.bulkGet([...ids])).filter((event): event is StoredEvent => event !== undefined)
+    await db.events.bulkDelete(present.map((event) => event.id))
+    for (const event of present) await queue(db, 'events', event.id, null)
+  })
+}
+
 /** Deletes an event and returns it so the caller can offer undo. */
 export async function deleteEvent(db: IponDatabase, id: string): Promise<StoredEvent | undefined> {
   return db.transaction('rw', withSync(db, db.events), async () => {

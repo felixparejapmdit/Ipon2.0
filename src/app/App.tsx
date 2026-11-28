@@ -4,6 +4,7 @@ import { BottomNav, DemoBanner, Sidebar, Toaster, TopBar } from '../components/n
 import { Button, EmptyState, Skeleton } from '../components/ui'
 import { OverviewPage } from '../features/overview/OverviewPage'
 import { TradeSheet } from '../features/trade/TradeSheet'
+import { useCloudSync } from '../features/account/useCloudSync'
 import { usePwaUpdates } from './pwa'
 import { useRoute, type Route } from './router'
 import { AppProvider, useApp } from './state'
@@ -23,6 +24,7 @@ const screens = {
   simulator: () => import('../features/simulator/SimulatorPage'),
   health: () => import('../features/health/HealthPage'),
   freedom: () => import('../features/freedom/FreedomPage'),
+  account: () => import('../features/account/AccountPage'),
 }
 const HoldingsPage = lazy(() => screens.holdings().then((m) => ({ default: m.HoldingsPage })))
 const ActivityPage = lazy(() => screens.activity().then((m) => ({ default: m.ActivityPage })))
@@ -36,6 +38,7 @@ const RebalancePage = lazy(() => screens.rebalance().then((m) => ({ default: m.R
 const SimulatorPage = lazy(() => screens.simulator().then((m) => ({ default: m.SimulatorPage })))
 const HealthPage = lazy(() => screens.health().then((m) => ({ default: m.HealthPage })))
 const FreedomPage = lazy(() => screens.freedom().then((m) => ({ default: m.FreedomPage })))
+const AccountPage = lazy(() => screens.account().then((m) => ({ default: m.AccountPage })))
 
 /** A screen's code failed to download (e.g. first visit, then offline); storage was never touched. */
 const isChunkError = (error: Error) => /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(error.message)
@@ -100,14 +103,17 @@ function Page({ route }: { readonly route: Route }) {
       return <HealthPage />
     case 'freedom':
       return <FreedomPage />
+    case 'account':
+      return <AccountPage />
   }
 }
 
 function Shell() {
   const route = useRoute()
-  const { demo } = useApp()
+  const { db, demo } = useApp()
   const main = useRef<HTMLElement>(null)
   usePwaUpdates()
+  useCloudSync(db, demo)
 
   useEffect(() => {
     window.scrollTo(0, 0)

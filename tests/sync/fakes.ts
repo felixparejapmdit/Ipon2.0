@@ -10,10 +10,8 @@ export class MemoryCloud implements CloudPort {
 
   async commit(input: CommitInput): Promise<CommitResult> {
     const current = this.docs.get(key(input.collection, input.docId))
-    if ((current?.rev ?? 0) !== input.baseRev) {
-      if (current === undefined) throw new Error('baseRev for a missing doc must be 0')
-      return { ok: false, current }
-    }
+    // A document the cloud does not have is created whatever the base: there is nothing to conflict with.
+    if (current !== undefined && current.rev !== input.baseRev) return { ok: false, current }
     const doc: RemoteDoc = { collection: input.collection, docId: input.docId, rev: (current?.rev ?? 0) + 1, data: input.data, updatedAt: ++this.clock, opId: input.opId, at: input.at }
     this.docs.set(key(input.collection, input.docId), doc)
     if (this.failAfterApply) {

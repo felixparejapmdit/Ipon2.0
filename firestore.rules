@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// IPON cloud sync (docs/07, docs/11): deny by default. Each owner reaches only their own records;
+// entitlements are written by the server alone; deletions travel as tombstones, never hard deletes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validRecord() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['collection', 'docId', 'rev', 'data', 'updatedAt', 'opId', 'at'])
+        && d.keys().hasAll(['collection', 'docId', 'rev', 'data', 'updatedAt', 'opId', 'at'])
+        && d.collection in ['events', 'quotes', 'profiles', 'cashFlow', 'snapshots', 'dividendYearTotals', 'dividendEvents', 'settings']
+        && d.docId is string && d.docId.size() > 0 && d.docId.size() <= 200
+        && d.opId is string && d.opId.size() <= 100
+        && d.rev is int && d.at is number
+        && (d.data == null || d.data is map)
+        && d.updatedAt == request.time;
+    }
+
+    match /users/{uid}/records/{recordId} {
+      allow read: if signedInAs(uid);
+      allow create: if signedInAs(uid) && validRecord() && request.resource.data.rev == 1;
+      allow update: if signedInAs(uid) && validRecord()
+        && request.resource.data.rev == resource.data.rev + 1
+        && request.resource.data.collection == resource.data.collection
+        && request.resource.data.docId == resource.data.docId;
+      allow delete: if false;
+    }
+
+    // Pro access is granted by the server after payment (Stage 06); clients may only read their own.
+    match /users/{uid}/entitlements/{entitlementId} {
+      allow read: if signedInAs(uid);
+      allow write: if false;
+    }
+  }
+}

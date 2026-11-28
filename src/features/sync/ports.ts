@@ -54,7 +54,10 @@ export interface Conflict {
 }
 
 export interface CloudPort {
-  /** Applies the write only if the document is still at `baseRev`; otherwise returns the current version. */
+  /**
+   * Applies the write only if the document is still at `baseRev`, otherwise returns the current version.
+   * A document the cloud does not have (never synced, or cloud data deleted) is created as revision 1.
+   */
   commit(input: CommitInput): Promise<CommitResult>
   /** Every document changed after the cursor, oldest first. */
   changesSince(cursor: number): Promise<readonly RemoteDoc[]>

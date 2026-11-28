@@ -8,7 +8,15 @@ import { importLegacy, restorePayload } from '../../data/repository'
 import { Badge, Button, Card, EmptyState, LinkButton, PageHeader, cn } from '../../components/ui'
 import { formatAsOf } from '../../lib/format'
 import { usePortfolio } from '../portfolio/usePortfolio'
-import { analyzeImportText, type ImportAnalysis } from './analyze'
+import { analyzeImportText, readLegacyStorage, type ImportAnalysis } from './analyze'
+
+function browserLegacyData(): string | null {
+  try {
+    return readLegacyStorage(window.localStorage)
+  } catch {
+    return null // accessing localStorage itself can throw when site data is blocked
+  }
+}
 
 type Ready = Exclude<ImportAnalysis, { kind: 'error' }>
 type Stage =
@@ -49,6 +57,8 @@ export function ImportPage() {
   const { data } = usePortfolio()
   const [stage, setStage] = useState<Stage>({ step: 'choose' })
   const [dragging, setDragging] = useState(false)
+  // Same address as the previous app (D-017): its saved data can be imported without a file.
+  const [browserData] = useState(browserLegacyData)
 
   if (demo) {
     return (
@@ -65,10 +75,14 @@ export function ImportPage() {
 
   const existing = (data?.events.length ?? 0) + (data?.cashFlow.length ?? 0)
 
-  async function read(file: File) {
+  async function analyze(text: string, fileName: string) {
     setStage({ step: 'reading' })
-    const analysis = await analyzeImportText(await file.text(), { importedAt: new Date().toISOString(), today: manilaDate() })
-    setStage(analysis.kind === 'error' ? { step: 'error', message: analysis.message } : { step: 'review', fileName: file.name, analysis })
+    const analysis = await analyzeImportText(text, { importedAt: new Date().toISOString(), today: manilaDate() })
+    setStage(analysis.kind === 'error' ? { step: 'error', message: analysis.message } : { step: 'review', fileName, analysis })
+  }
+
+  async function read(file: File) {
+    await analyze(await file.text(), file.name)
   }
 
   async function confirm(fileName: string, analysis: Ready) {
@@ -103,6 +117,15 @@ export function ImportPage() {
     <>
       <PageHeader title="Import data" description="Bring your records from the previous IPON app, or restore an IPON backup. Files are read on this device and never uploaded." />
       <div className="mx-auto grid max-w-2xl gap-4">
+        {browserData !== null && stage.step === 'choose' && (
+          <Card className="border-gold/50">
+            <h2 className="text-base font-semibold">Your previous IPON data is in this browser</h2>
+            <p className="mt-1 text-sm text-muted">Review it and import it in one step. The original stays untouched, and the old app keeps working.</p>
+            <Button variant="primary" className="mt-4" onClick={() => void analyze(browserData, 'Previous IPON app (this browser)')}>
+              Review and import
+            </Button>
+          </Card>
+        )}
         {(stage.step === 'choose' || stage.step === 'reading' || stage.step === 'error') && (
           <Card>
             <ol className="mb-5 grid gap-2 text-[15px] text-muted">

@@ -1,6 +1,15 @@
 import type { IsoDate } from '../../core/dates'
 import { detectBackupKind, verifyBackup, type BackupEnvelope, type BackupProblem } from '../../core/migration/backup'
-import { migrateLegacy, type MigratedPortfolio } from '../../core/migration/legacy'
+import { LEGACY_STORAGE_KEY, migrateLegacy, type MigratedPortfolio } from '../../core/migration/legacy'
+
+/** The previous app's saved data in this browser (same address only). Reads `pse-v3` only, never the API key. */
+export function readLegacyStorage(storage: Pick<Storage, 'getItem'> | undefined): string | null {
+  try {
+    return storage?.getItem(LEGACY_STORAGE_KEY) ?? null
+  } catch {
+    return null // storage blocked: the file import still works
+  }
+}
 
 /** Larger files cannot be a personal portfolio and would freeze the page. */
 export const MAX_IMPORT_CHARS = 20 * 1024 * 1024

@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { createBackup } from '../../src/core/migration/backup'
-import { analyzeImportText } from '../../src/features/import/analyze'
+import { analyzeImportText, readLegacyStorage } from '../../src/features/import/analyze'
+
+describe('readLegacyStorage', () => {
+  it('reads only the legacy pse-v3 key and never the API key', () => {
+    const asked: string[] = []
+    const storage = { getItem: (key: string) => (asked.push(key), key === 'pse-v3' ? '{"txs":[]}' : 'secret') }
+    expect(readLegacyStorage(storage)).toBe('{"txs":[]}')
+    expect(asked).toEqual(['pse-v3'])
+  })
+
+  it('returns null when storage is missing, empty or blocked', () => {
+    expect(readLegacyStorage(undefined)).toBeNull()
+    expect(readLegacyStorage({ getItem: () => null })).toBeNull()
+    expect(readLegacyStorage({ getItem: () => { throw new Error('blocked') } })).toBeNull()
+  })
+})
 
 const OPTIONS = { importedAt: '2026-11-28T09:00:00+08:00', today: '2026-11-28' }
 

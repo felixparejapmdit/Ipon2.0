@@ -47,6 +47,25 @@ export const CASH_DIVIDEND_FINAL_TAX_RESIDENT_INDIVIDUAL: readonly RatePeriod[] 
   },
 ]
 
+// Charges on every PSE trade, as fractions of the gross trade amount. `from` is the date of the checked
+// schedule: earlier dates are not covered here, so a calculation for them gives no answer rather than a guess.
+const BROKER_SCHEDULE = 'COL Financial published fee schedule (modified 2025-07-10)'
+
+/** Philippine Stock Exchange transaction fee, on buys and sells. */
+export const PSE_TRANSACTION_FEE: readonly RatePeriod[] = [
+  { from: '2025-07-10', rate: '0.00005', basis: 'PSE transaction fee, 0.005% of the gross trade amount', source: BROKER_SCHEDULE, reviewStatus: 'secondary-source' },
+]
+
+/** Securities Clearing Corporation of the Philippines clearing fee, on buys and sells. */
+export const SCCP_CLEARING_FEE: readonly RatePeriod[] = [
+  { from: '2025-07-10', rate: '0.0001', basis: 'SCCP clearing fee, 0.01% of the gross trade amount', source: BROKER_SCHEDULE, reviewStatus: 'secondary-source' },
+]
+
+/** VAT charged on the broker's commission. */
+export const VAT_ON_COMMISSION: readonly RatePeriod[] = [
+  { from: '2025-07-10', rate: '0.12', basis: '12% VAT on the broker’s commission (NIRC Sec. 108)', source: BROKER_SCHEDULE, reviewStatus: 'secondary-source' },
+]
+
 /** The period in force on a date, or null when none covers it; callers must then use actual amounts. */
 export function rateOn(periods: readonly RatePeriod[], date: IsoDate): RatePeriod | null {
   return periods.find((p) => p.from <= date && (p.to === undefined || date <= p.to)) ?? null

@@ -31,6 +31,13 @@ export function formatPercent(fraction: Decimal, options: SignOptions = {}): str
   return withSign(rounded, percentFormat.format(Math.abs(rounded.toNumber())), options)
 }
 
+const rateFormat = new Intl.NumberFormat('en-PH', { style: 'percent', maximumFractionDigits: 4 })
+
+/** A fee or tax rate as its source writes it ("0.005%", "12%"); unlike formatPercent it never rounds a rate away. */
+export function formatRate(fraction: Decimal): string {
+  return rateFormat.format(new D(fraction).toNumber())
+}
+
 export function formatShares(value: Decimal): string {
   return sharesFormat.format(new D(value).toNumber())
 }

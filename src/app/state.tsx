@@ -101,6 +101,13 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
     setDemo(true)
   }, [])
 
+  // The public site's "Try the demo" links to /app/?demo: open the fictional portfolio directly.
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has('demo')) return
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`)
+    void enterDemo()
+  }, [enterDemo])
+
   const exitDemo = useCallback(() => {
     writePreference(() => sessionStorage, 'ipon-demo', null)
     setDemo(false)

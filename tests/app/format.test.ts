@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { D } from '../../src/core/decimal'
-import { formatDate, formatPercent, formatPeso, formatShares, MINUS } from '../../src/lib/format'
+import { formatDate, formatPercent, formatPeso, formatRate, formatShares, MINUS } from '../../src/lib/format'
 
 describe('formatPeso', () => {
   it.each([
@@ -20,6 +20,12 @@ describe('formatPercent', () => {
     expect(formatPercent(new D('0.0891'))).toBe('8.91%')
     expect(formatPercent(new D('0.0891'), { signed: true })).toBe('+8.91%')
     expect(formatPercent(new D('-0.032'), { signed: true })).toBe(`${MINUS}3.20%`)
+  })
+})
+
+describe('formatRate', () => {
+  it('shows a fee or tax rate as written, never rounding it away', () => {
+    expect([new D('0.00005'), new D('0.0001'), new D('0.001'), new D('0.12'), new D('0.0025')].map(formatRate)).toEqual(['0.005%', '0.01%', '0.1%', '12%', '0.25%'])
   })
 })
 

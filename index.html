@@ -5,13 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a0e1a" />
-    <meta name="robots" content="noindex" />
-    <meta name="description" content="IPON keeps your PSE portfolio, dividends and net worth private, on your device." />
-    <title>IPON</title>
+    <title>IPON — PSE portfolio and dividend tracker</title>
+    <meta name="description" content="Track PSE trades, dividends and net worth privately on your device. Fees, the stock transaction tax and dividend tax are worked out for you." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
+      // Apply the saved theme before first paint to avoid a flash (shared with the app).
       try {
         var t = localStorage.getItem('ipon-theme')
         var light = t === 'light' || (t !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches)
@@ -21,6 +20,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/app/main.tsx"></script>
+    <script type="module" src="/src/public/main.tsx"></script>
   </body>
 </html>

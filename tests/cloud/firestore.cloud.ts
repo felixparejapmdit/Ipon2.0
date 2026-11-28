@@ -73,11 +73,16 @@ describe('Firestore cloud port in the emulator', () => {
     await expect(setDoc(doc(aliceRecords, recordId('events', 'x')), { collection: 'events', docId: 'x', rev: 1, data: null, opId: 'z', at: 1, updatedAt: serverTimestamp() })).rejects.toMatchObject(denied)
   })
 
-  it('refuses revision skips, hard deletes and entitlement writes, even from the owner', async () => {
+  it('refuses revision skips and entitlement writes, even from the owner', async () => {
     const ref = doc(alice.fs, 'users', alice.uid, 'records', recordId('events', 'e2'))
     await expect(setDoc(ref, { collection: 'events', docId: 'e2', rev: 9, data: null, opId: 'skip', at: 9, updatedAt: serverTimestamp() })).rejects.toMatchObject(denied)
-    await expect(deleteDoc(ref)).rejects.toMatchObject(denied)
     await expect(setDoc(doc(alice.fs, 'users', alice.uid, 'entitlements', 'pro'), { active: true })).rejects.toMatchObject(denied)
+  })
+
+  it('lets only the owner erase their own records', async () => {
+    const own = doc(alice.fs, 'users', alice.uid, 'records', recordId('events', 'e2'))
+    await expect(deleteDoc(doc(bob.fs, 'users', alice.uid, 'records', recordId('events', 'e2')))).rejects.toMatchObject(denied)
+    await expect(deleteDoc(own)).resolves.toBeUndefined()
   })
 
   it('refuses everything when signed out', async () => {

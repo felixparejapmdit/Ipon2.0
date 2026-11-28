@@ -1,7 +1,8 @@
 rules_version = '2';
 
 // IPON cloud sync (docs/07, docs/11): deny by default. Each owner reaches only their own records;
-// entitlements are written by the server alone; deletions travel as tombstones, never hard deletes.
+// entitlements are written by the server alone; sync deletions travel as tombstones, and only the
+// owner may erase their own records outright (Data Privacy Act right to erasure).
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedInAs(uid) {
@@ -27,7 +28,8 @@ service cloud.firestore {
         && request.resource.data.rev == resource.data.rev + 1
         && request.resource.data.collection == resource.data.collection
         && request.resource.data.docId == resource.data.docId;
-      allow delete: if false;
+      // Sync never deletes (it writes tombstones); only the owner's explicit "Delete my cloud data" does.
+      allow delete: if signedInAs(uid);
     }
 
     // Pro access is granted by the server after payment (Stage 06); clients may only read their own.

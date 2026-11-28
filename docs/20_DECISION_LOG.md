@@ -25,6 +25,8 @@ ID, date, status, context, options, chosen approach, rationale, consequences, ow
 | D-005 | Approved; rates pending qualified review | Tax and fee rates are versioned by effective date with sources. Stock transaction tax: 0.6% to 2025-06-30, 0.1% from 2025-07-01 (RA 12214). Dividend final tax 10% for resident individuals (other taxpayer classes differ) | PwC PH Tax Alert 14; RA 12214 text |
 | D-006 | Approved | Stage 01 toolchain limited to TypeScript, Vitest and decimal.js; React/Vite app, Tailwind and PWA tooling start in Stage 02 | Stage 00 plan §13 |
 | D-007 | Done | `.playwright-mcp/` removed; cited screenshots kept in `qa/evidence/stage-00/` (gitignored) | Owner approval of D10 |
+| D-008 | Done | Stage 01 toolchain installed: decimal.js 10.6.0; TypeScript 7.0.2, Vitest 5.1.2 and its official coverage add-on @vitest/coverage-v8 5.1.2 (dev only, added for TDD coverage evidence) | docs/19; `npm audit` 0 vulnerabilities |
+| D-009 | Adopted (docs/08 policy) | Engine rounding: decimal.js with 40 significant digits, half-up; no rounding inside calculations; full liquidation removes the whole remaining basis; presentation rounds to centavos. Missing prices are unknown; oversells are rejected; entitlement requires shares held before the ex-date | docs/evidence/stage-01-engine.tdd.md |
 
 ## Open questions for the owner (2026-11-28)
 | ID | Question |

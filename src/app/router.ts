@@ -7,6 +7,10 @@ export type Route =
   | { readonly name: 'dividends' }
   | { readonly name: 'import' }
   | { readonly name: 'more' }
+  | { readonly name: 'cashflow' }
+  | { readonly name: 'networth' }
+  | { readonly name: 'report' }
+  | { readonly name: 'rebalance' }
 
 /** Hash routes keep every screen deep-linkable on any static host, with no server rewrites. */
 export function parseRoute(hash: string): Route {
@@ -22,6 +26,14 @@ export function parseRoute(hash: string): Route {
       return { name: 'import' }
     case 'more':
       return { name: 'more' }
+    case 'cashflow':
+      return { name: 'cashflow' }
+    case 'networth':
+      return { name: 'networth' }
+    case 'report':
+      return { name: 'report' }
+    case 'rebalance':
+      return { name: 'rebalance' }
     default:
       return { name: 'overview' }
   }
@@ -35,6 +47,10 @@ export const href = {
   dividends: '#/dividends',
   import: '#/import',
   more: '#/more',
+  cashflow: '#/cashflow',
+  networth: '#/networth',
+  report: '#/report',
+  rebalance: '#/rebalance',
 } as const
 
 function subscribe(onChange: () => void): () => void {

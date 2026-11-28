@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Eye, EyeOff, HandCoins, History, LayoutDashboard, LayoutGrid, Plus, Settings2, Upload, X, type LucideIcon } from 'lucide-react'
+import { BriefcaseBusiness, Eye, EyeOff, FileText, HandCoins, History, Landmark, LayoutDashboard, LayoutGrid, Plus, Scale, Settings2, Upload, Wallet, X, type LucideIcon } from 'lucide-react'
 import { href, type Route } from '../app/router'
 import { useApp } from '../app/state'
 import { Button, IconButton, cn } from './ui'
@@ -30,6 +30,12 @@ const PORTFOLIO: readonly NavItem[] = [
   { name: 'holdings', label: 'Holdings', href: href.holdings, icon: BriefcaseBusiness },
   { name: 'activity', label: 'Activity', href: href.activity, icon: History },
   { name: 'dividends', label: 'Dividends', href: href.dividends, icon: HandCoins },
+  { name: 'rebalance', label: 'Rebalance', href: href.rebalance, icon: Scale },
+]
+const MONEY: readonly NavItem[] = [
+  { name: 'cashflow', label: 'Cash flow', href: href.cashflow, icon: Wallet },
+  { name: 'networth', label: 'Net worth', href: href.networth, icon: Landmark },
+  { name: 'report', label: 'Annual report', href: href.report, icon: FileText },
 ]
 const DATA: readonly NavItem[] = [
   { name: 'import', label: 'Import data', href: href.import, icon: Upload },
@@ -74,7 +80,7 @@ export function Sidebar({ route }: { readonly route: Route }) {
     )
   }
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-4 py-6 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 py-6 print:hidden lg:flex">
       <a href={href.overview} className="mb-7 inline-flex px-2" aria-label="IPON home">
         <Logo />
       </a>
@@ -86,6 +92,10 @@ export function Sidebar({ route }: { readonly route: Route }) {
         <div>
           <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-subtle">Portfolio</p>
           <div className="flex flex-col gap-0.5">{PORTFOLIO.map(link)}</div>
+        </div>
+        <div>
+          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-subtle">Money</p>
+          <div className="flex flex-col gap-0.5">{MONEY.map(link)}</div>
         </div>
         <div>
           <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-subtle">Your data</p>
@@ -102,7 +112,7 @@ export function Sidebar({ route }: { readonly route: Route }) {
 
 export function TopBar() {
   return (
-    <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/85 px-4 backdrop-blur-md sm:px-6 lg:hidden">
+    <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/85 px-4 backdrop-blur-md print:hidden sm:px-6 lg:hidden">
       <a href={href.overview} aria-label="IPON home" className="inline-flex min-h-11 items-center">
         <Logo compact />
       </a>
@@ -114,7 +124,7 @@ export function TopBar() {
 export function BottomNav({ route }: { readonly route: Route }) {
   const { openTrade } = useApp()
   const item = (name: Route['name'] | 'more-group', label: string, target: string, Icon: LucideIcon) => {
-    const active = name === 'more-group' ? route.name === 'more' || route.name === 'activity' || route.name === 'import' : route.name === name
+    const active = name === 'more-group' ? ['more', 'activity', 'import', 'cashflow', 'networth', 'report', 'rebalance'].includes(route.name) : route.name === name
     return (
       <a
         href={target}
@@ -128,7 +138,7 @@ export function BottomNav({ route }: { readonly route: Route }) {
     )
   }
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden lg:hidden">
       <div className="mx-auto grid max-w-xl grid-cols-5 px-2">
         {item('overview', 'Overview', href.overview, LayoutDashboard)}
         {item('holdings', 'Holdings', href.holdings, BriefcaseBusiness)}

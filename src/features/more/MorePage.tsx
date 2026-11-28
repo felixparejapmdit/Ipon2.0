@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, Download, History, Sparkles, Upload, type LucideIcon } from 'lucide-react'
+import { ChevronRight, Download, FileText, History, Landmark, Scale, Sparkles, Upload, Wallet, type LucideIcon } from 'lucide-react'
 import { href } from '../../app/router'
 import { useApp, type ThemeChoice } from '../../app/state'
 import { manilaDate } from '../../core/dates'
@@ -46,6 +46,10 @@ export function MorePage() {
       <div className="grid gap-4 lg:hidden">
         <Shortcut icon={History} label="Activity" target={href.activity} />
         <Shortcut icon={Upload} label="Import data" target={href.import} />
+        <Shortcut icon={Wallet} label="Cash flow" target={href.cashflow} />
+        <Shortcut icon={Landmark} label="Net worth" target={href.networth} />
+        <Shortcut icon={FileText} label="Annual report" target={href.report} />
+        <Shortcut icon={Scale} label="Rebalance" target={href.rebalance} />
       </div>
       <div className="mt-4 grid gap-4 lg:mt-0 lg:grid-cols-2 lg:gap-6">
         <Card>

@@ -3,6 +3,10 @@ import { TriangleAlert } from 'lucide-react'
 import { BottomNav, DemoBanner, Sidebar, Toaster, TopBar } from '../components/nav'
 import { Button, EmptyState } from '../components/ui'
 import { ActivityPage } from '../features/activity/ActivityPage'
+import { CashFlowPage } from '../features/cashflow/CashFlowPage'
+import { NetWorthPage } from '../features/networth/NetWorthPage'
+import { RebalancePage } from '../features/rebalance/RebalancePage'
+import { ReportPage } from '../features/report/ReportPage'
 import { DividendsPage } from '../features/dividends/DividendsPage'
 import { HoldingsPage } from '../features/holdings/HoldingsPage'
 import { ImportPage } from '../features/import/ImportPage'
@@ -47,6 +51,14 @@ function Page({ route }: { readonly route: Route }) {
       return <ImportPage />
     case 'more':
       return <MorePage />
+    case 'cashflow':
+      return <CashFlowPage />
+    case 'networth':
+      return <NetWorthPage />
+    case 'report':
+      return <ReportPage />
+    case 'rebalance':
+      return <RebalancePage />
   }
 }
 

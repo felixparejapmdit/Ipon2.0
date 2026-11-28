@@ -108,7 +108,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  :focus-visible {
+  :focus-visible,
+  /* Focus on a date input's calendar button (shadow DOM) drops :focus/:focus-visible; only :focus-within still matches. */
+  input[type='date']:focus-within {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }

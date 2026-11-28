@@ -8,7 +8,7 @@ In development. Stage progress and evidence: `docs/19_DEVELOPMENT_TRACKER.md`; d
 ## Develop
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5317
 npm test           # Vitest: engine, migration, storage, forms
 npm run typecheck
 npm run build      # static build in dist/

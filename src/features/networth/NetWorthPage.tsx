@@ -5,7 +5,7 @@ import { manilaDate } from '../../core/dates'
 import { parseDecimal, ZERO } from '../../core/decimal'
 import type { NetWorthSnapshot } from '../../core/migration/legacy'
 import { saveSnapshot, setCash } from '../../data/repository'
-import { Delta, Money } from '../../components/money'
+import { Delta, HeroAmount, Money } from '../../components/money'
 import { Button, Card, Field, PageHeader, Skeleton } from '../../components/ui'
 import { formatDate } from '../../lib/format'
 import { usePortfolio } from '../portfolio/usePortfolio'
@@ -66,12 +66,10 @@ export function NetWorthPage() {
     <>
       <PageHeader title="Net worth" description="Cash plus the market value of your priced holdings." />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-6">
-        <Card>
+        <Card className="@container">
           <p className={label}>Net worth today</p>
-          <p className="mt-2 font-wide text-[clamp(30px,9vw,46px)] font-semibold leading-none tracking-[-0.03em]">
-            <Money value={netWorth} />
-          </p>
-          <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
+          <HeroAmount value={netWorth} max={46} className="mt-2" />
+          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-4 border-t border-line pt-4">
             <div>
               <dt className={label}>Cash</dt>
               <dd className="mt-1 text-lg font-semibold">

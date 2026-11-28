@@ -3,7 +3,7 @@ import { Plus, ShieldCheck, Sparkles, TriangleAlert, Upload, type LucideIcon } f
 import { href } from '../../app/router'
 import { useApp } from '../../app/state'
 import { manilaDate } from '../../core/dates'
-import { Delta, Money } from '../../components/money'
+import { HeroAmount, Money } from '../../components/money'
 import { Badge, Card, PageHeader, Skeleton } from '../../components/ui'
 import { AllocationBars, ContributionBars } from '../../components/viz'
 import { formatDate } from '../../lib/format'
@@ -94,7 +94,7 @@ export function OverviewPage() {
         title="Portfolio"
       />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-6">
-        <Card>
+        <Card className="@container">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-muted">Net result</h2>
             {totals.coverage.complete ? (
@@ -105,9 +105,7 @@ export function OverviewPage() {
               </Badge>
             )}
           </div>
-          <p className="mt-3 font-wide text-[clamp(30px,9.5vw,52px)] font-semibold leading-none tracking-[-0.03em]">
-            <Delta value={totals.netResult} />
-          </p>
+          <HeroAmount value={totals.netResult} delta className="mt-3" />
           <p className="mt-3 text-sm text-muted">Realized gains, unrealized gains on priced holdings, and dividends received.</p>
           <div className="mt-6">
             <ContributionBars
@@ -119,7 +117,7 @@ export function OverviewPage() {
               unpriced={totals.unpricedCostBasis}
             />
           </div>
-          <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-3">
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4 border-t border-line pt-5">
             <Stat label="Market value" value={totals.marketValue} note={totals.coverage.complete ? 'all holdings' : 'priced holdings only'} />
             <Stat label="Invested" value={totals.costBasis} note="cost of shares held" />
             <Stat label="Cash" value={totals.cash} note="as you recorded it" />

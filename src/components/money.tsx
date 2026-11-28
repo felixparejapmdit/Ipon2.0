@@ -51,6 +51,21 @@ export function Delta({ value, percent = null, className }: { readonly value: De
   )
 }
 
+/**
+ * Headline amount sized from its card's width (needs an `@container` ancestor) and its own length,
+ * so normal amounts stay large and ₱99,999,999.99 still fits a 280px card.
+ */
+export function HeroAmount({ value, delta = false, max = 52, className }: { readonly value: Decimal; readonly delta?: boolean; readonly max?: number; readonly className?: string }) {
+  const { privacy } = useApp()
+  // Archivo wide semibold, tabular figures, -0.03em tracking: 0.564em per glyph (measured); the delta arrow and gap add ~1.15em.
+  const em = (privacy ? HIDDEN.length : formatPeso(value, { signed: delta }).length) * 0.564 + (delta ? 1.15 : 0)
+  return (
+    <p className={cn('font-wide font-semibold leading-none tracking-[-0.03em]', className)} style={{ fontSize: `clamp(24px, ${(96 / em).toFixed(2)}cqi, ${max}px)` }}>
+      {delta ? <Delta value={value} /> : <Money value={value} />}
+    </p>
+  )
+}
+
 /** A percentage change with its arrow, for compact rows. */
 export function PercentChange({ value, className }: { readonly value: Decimal | null; readonly className?: string | undefined }) {
   if (value === null) return <Money value={null} className={className} />

@@ -264,7 +264,8 @@ export function HoldingsPage({ symbol }: { readonly symbol: string | null }) {
               <HoldingRow key={holding.symbol} holding={holding} />
             ))}
           </ul>
-          <Card className="hidden overflow-x-auto p-0 sm:p-0 lg:block">
+          {/* relative: makes the scroller the containing block of the cells' sr-only spans, else they widen the page. */}
+          <Card className="relative hidden overflow-x-auto p-0 sm:p-0 lg:block">
             <HoldingsTable holdings={rows} />
           </Card>
         </>

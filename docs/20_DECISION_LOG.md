@@ -34,6 +34,7 @@ ID, date, status, context, options, chosen approach, rationale, consequences, ow
 | D-015 | Done (deployed) | Legacy hotfix: startup no longer seeds demo trades, rewrites AREIT dates or injects RFM; dividend calendar has no demo fallback. `main` 1356c38 (tag `legacy-v1.0.1`), live on GitHub Pages 2026-11-28 15:14 UTC; same patch on `legacy/` (a99964f) | Browser test with fictional fixtures; Pages deployment sha 1356c38 |
 | D-016 | Approved | Repository stays public; planning docs on `develop/ipon-v2` stay local until the owner asks to push | Owner reply (Q-05) |
 | D-017 | Approved | v2 will run at the current address (same origin), so it can read the legacy `pse-v3` data in the browser and migrate without a file | Owner reply (Q-06) |
+| D-018 | Done | IPON 2.0 development moves to the new public repo https://github.com/felixparejapmdit/Ipon2.0 (`main` ← `develop/ipon-v2`, history kept); the legacy repo keeps serving the live app. A Pages site there would share the origin `felixparejapmdit.github.io`, so in-browser migration from the legacy app still works. No v2 deployment yet (launch gate) | Owner message 2026-11-28; push 7b46f80 |
 | D-009 | Adopted (docs/08 policy) | Engine rounding: decimal.js with 40 significant digits, half-up; no rounding inside calculations; full liquidation removes the whole remaining basis; presentation rounds to centavos. Missing prices are unknown; oversells are rejected; entitlement requires shares held before the ex-date | docs/evidence/stage-01-engine.tdd.md |
 
 ## Open questions for the owner (2026-11-28)

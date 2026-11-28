@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Logo } from '../components/logo'
 import { LinkButton, cn } from '../components/ui'
 import { Home } from './Home'
-import { Demo, Disclaimer, Privacy, Trust } from './info'
+import { Changelog, Demo, Disclaimer, Privacy, Roadmap, Trust } from './info'
 import { pageFor, TOOLS, type PageMeta } from './pages'
 import { APP_URL, DEMO_URL } from './shared'
 import { ToolPage, ToolsIndex } from './tools'
@@ -67,6 +67,8 @@ function Footer() {
             [APP_URL, 'Open IPON'],
             [DEMO_URL, 'Try the demo'],
             ['/tools/', 'All calculators'],
+            ['/roadmap/', 'Roadmap'],
+            ['/changelog/', 'What’s new'],
           ]}
         />
         <FooterLinks title="Calculators" links={TOOLS.map((tool) => [tool.path, tool.name] as const)} />
@@ -95,6 +97,8 @@ function Content({ page }: { readonly page: PageMeta }) {
   if (page.path === '/demo/') return <Demo />
   if (page.path === '/trust/') return <Trust />
   if (page.path === '/privacy/') return <Privacy />
+  if (page.path === '/roadmap/') return <Roadmap />
+  if (page.path === '/changelog/') return <Changelog />
   return <Disclaimer />
 }
 

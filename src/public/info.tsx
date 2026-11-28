@@ -158,6 +158,76 @@ export function Privacy() {
   )
 }
 
+const SOON: readonly (readonly [string, string])[] = [
+  ['Founding Members beta', 'A group of Filipino investors uses IPON before launch while we check setup, dividend accuracy and ease of use.'],
+  ['A paid plan with local payments', 'Through PayMongo, so GCash, Maya and cards work. Recording and exporting your own data stays free.'],
+  ['Broker statement presets', 'One-step imports for specific brokers, added only after testing with real sample statements.'],
+  ['Board-lot calculator', 'Waiting for the Philippine Stock Exchange’s current lot table, which is changing with its new trading engine.'],
+]
+const LATER: readonly (readonly [string, string])[] = [
+  ['Watchlist and alerts', 'Price, dividend and allocation alerts you set yourself, with quiet hours. Needs licensed market data.'],
+  ['IPON Wrapped', 'A recap of your month or year that matches your records, with amounts hidden until you choose to share.'],
+  ['Stock Explorer', 'Company profiles, sectors and history, only with properly licensed data and its date shown.'],
+  ['Investment digest', 'A weekly or monthly summary of your returns and payouts, if you opt in.'],
+  ['Referrals', 'Clear rewards for inviting friends, with terms you can read in full.'],
+  ['IPON Learn', 'Original guides on investing in the Philippines, reviewed and dated, never personal advice.'],
+]
+
+function Items({ items }: { readonly items: readonly (readonly [string, string])[] }) {
+  return (
+    <ul className="!list-none !pl-0 grid gap-3">
+      {items.map(([title, text]) => (
+        <li key={title} className="rounded-2xl border border-line bg-surface px-4 py-3">
+          <strong className="block">{title}</strong>
+          <span>{text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function Roadmap() {
+  return (
+    <Prose name="Roadmap" title="Roadmap" lead="What IPON is preparing for launch and what may come after it. Nothing here has a promised date; priorities follow what testers tell us.">
+      <section>
+        <h2>Being prepared for launch</h2>
+        <Items items={SOON} />
+      </section>
+      <section>
+        <h2>Being considered after launch</h2>
+        <Items items={LATER} />
+      </section>
+    </Prose>
+  )
+}
+
+const CHANGES = [
+  'A rebuilt app that keeps your records on your device, works offline and installs on your phone and computer.',
+  'Gains by weighted average cost with fees included; holdings without a price are shown as not priced, never counted at cost.',
+  'Dividend income by month, split into received, declared and projected, with yield on cost.',
+  'Portfolio health score, what-if simulator and freedom journey, each showing its formula and assumptions.',
+  'Cash flow, net worth snapshots and a printable annual report.',
+  'Optional sign-in and sync between devices; changes to the same trade on two devices wait for your choice.',
+  'Imports from the previous IPON app or any spreadsheet saved as CSV, plus backups you can restore.',
+  'A personalized overview with a short setup checklist.',
+  'Free calculators for PSE investors, with every rate’s source and date.',
+]
+
+export function Changelog() {
+  return (
+    <Prose name="What’s new" title="What’s new" lead="Notable changes to IPON, newest first.">
+      <section>
+        <h2>IPON 2.0 · preview, November 2026</h2>
+        <ul>
+          {CHANGES.map((change) => (
+            <li key={change}>{change}</li>
+          ))}
+        </ul>
+      </section>
+    </Prose>
+  )
+}
+
 export function Disclaimer() {
   return (
     <Prose name="Disclaimer" title="Disclaimer" lead={`IPON is a tool for tracking and calculating, not a broker or an adviser. Last updated ${formatDate(UPDATED)}.`}>

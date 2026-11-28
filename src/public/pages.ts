@@ -87,6 +87,20 @@ export const PAGES: readonly PageMeta[] = [
     description: 'Where IPON keeps your records, how every number is calculated, and the tax and fee rates it uses, with their sources and effective dates.',
   },
   {
+    path: '/roadmap/',
+    name: 'Roadmap',
+    section: 'info',
+    title: 'IPON Roadmap: What We Are Building Next | IPON',
+    description: 'See what IPON is preparing for launch and the features being considered after it. No promised dates: priorities follow what testers tell us.',
+  },
+  {
+    path: '/changelog/',
+    name: 'What’s new',
+    section: 'info',
+    title: 'What’s New in IPON: Changelog and Release Notes | IPON',
+    description: 'Every notable change to IPON, from the rebuilt private app and dividend tools to sync, imports and free calculators for PSE investors.',
+  },
+  {
     path: '/privacy/',
     name: 'Privacy',
     section: 'info',

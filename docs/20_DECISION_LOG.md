@@ -30,13 +30,18 @@ ID, date, status, context, options, chosen approach, rationale, consequences, ow
 | D-011 | Adopted (docs/09 policy) | Migration never applies doubtful data silently: injected demo trades, rewritten AREIT dates, suspicious dates, duplicate ids and unknown sell fees become user-review flags; credential-like fields are never imported; raw legacy data stays untouched | docs/evidence/stage-01-engine.tdd.md |
 | D-012 | Adopted | Stage 02 stack subset: React, Vite, Tailwind (own components, no shadcn defaults), Lucide, Dexie; hash routes for static hosting; real and demo data in separate IndexedDB databases; prices are manual until data rights are settled | Commit `4cf74f8` |
 | D-013 | Adopted | IPON identity: midnight navy + gold, Archivo (wide display) + IBM Plex Mono tickers, gains/losses always sign + arrow + color; signature "Net result" contribution bars with a hatched unpriced row | qa/evidence/stage-02 (local) |
+| D-014 | Approved | Stage 02 key screens approved by the owner (docs/03 gate); continue Stage 02 | Owner reply 2026-11-28 |
+| D-015 | Done (deployed) | Legacy hotfix: startup no longer seeds demo trades, rewrites AREIT dates or injects RFM; dividend calendar has no demo fallback. `main` 1356c38 (tag `legacy-v1.0.1`), live on GitHub Pages 2026-11-28 15:14 UTC; same patch on `legacy/` (a99964f) | Browser test with fictional fixtures; Pages deployment sha 1356c38 |
+| D-016 | Approved | Repository stays public; planning docs on `develop/ipon-v2` stay local until the owner asks to push | Owner reply (Q-05) |
+| D-017 | Approved | v2 will run at the current address (same origin), so it can read the legacy `pse-v3` data in the browser and migrate without a file | Owner reply (Q-06) |
 | D-009 | Adopted (docs/08 policy) | Engine rounding: decimal.js with 40 significant digits, half-up; no rounding inside calculations; full liquidation removes the whole remaining basis; presentation rounds to centavos. Missing prices are unknown; oversells are rejected; entitlement requires shares held before the ex-date | docs/evidence/stage-01-engine.tdd.md |
 
 ## Open questions for the owner (2026-11-28)
 | ID | Question |
 |---|---|
-| Q-01 | Does a Vercel deployment exist, and what is its URL? Only GitHub Pages was found. |
-| Q-02 | Deploy a minimal hotfix to the live legacy app to stop record rewrites and demo seeding? Needs an explicit "deploy" approval. |
+| Q-01 | Resolved 2026-11-28: no Vercel deployment exists. |
+| Q-02 | Resolved 2026-11-28: approved and deployed (D-015). |
+| Q-10 | Same address (D-017) means GitHub Pages, whose terms discourage running a commercial SaaS, while PLAN names Firebase Hosting for production. Choose before Stage 08: stay on GitHub Pages for the free tier, or move to Firebase/custom domain with a guided export-import step. |
 | Q-03 | Are the legacy demo trades real holdings? If yes, they are public in the deployed source and history. |
 | Q-04 | Is `PSE_DIVIDEND_DATABASE` sourced from real disclosures? If not, remove rather than relabel. |
 | Q-05 | Repository visibility before pushing docs or branches (public repo; Pages serves `main`). |

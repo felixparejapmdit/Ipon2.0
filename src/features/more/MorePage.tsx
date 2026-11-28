@@ -6,6 +6,7 @@ import { manilaDate } from '../../core/dates'
 import { createBackup } from '../../core/migration/backup'
 import { deleteAllData, exportPayload } from '../../data/repository'
 import { Button, Card, LinkButton, PageHeader, Segmented, Sheet, Switch } from '../../components/ui'
+import { noteBackup } from '../overview/cards'
 import { usePortfolio } from '../portfolio/usePortfolio'
 
 function Shortcut({ icon: Icon, label, target }: { readonly icon: LucideIcon; readonly label: string; readonly target: string }) {
@@ -36,6 +37,7 @@ export function MorePage() {
     link.href = url
     link.download = `ipon-backup-${demo ? 'demo-' : ''}${manilaDate()}.json`
     link.click()
+    if (!demo) noteBackup()
     window.setTimeout(() => URL.revokeObjectURL(url), 4000)
     notify('Backup downloaded.')
   }

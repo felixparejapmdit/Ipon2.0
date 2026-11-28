@@ -3,23 +3,19 @@ import { HeartPulse, Plus } from 'lucide-react'
 import { href } from '../../app/router'
 import { useApp } from '../../app/state'
 import { analyzeDividendIncome } from '../../core/calculations/dividendIncome'
-import { CHECK_POINTS, HEALTH_RULES, scorePortfolioHealth, type HealthCheck, type HealthCheckName } from '../../core/calculations/health'
+import { CHECK_POINTS, HEALTH_RULES, type HealthCheck, type HealthCheckName } from '../../core/calculations/health'
 import { manilaDate } from '../../core/dates'
 import { setSector } from '../../data/repository'
 import { Badge, Button, Card, cn, EmptyState, Field, LinkButton, PageHeader, Skeleton } from '../../components/ui'
 import { usePortfolio } from '../portfolio/usePortfolio'
+import { HEALTH_TITLES, healthBand, portfolioHealth } from './model'
 
 // PSE's six sector indices, offered as suggestions; any wording is accepted.
 const PSE_SECTORS = ['Financials', 'Industrial', 'Holding Firms', 'Property', 'Services', 'Mining and Oil']
 const percent = new Intl.NumberFormat('en-PH', { style: 'percent', maximumFractionDigits: 1 })
 const pct = (value: string | number | undefined) => percent.format(Number(value ?? 0))
 
-const TITLES: Record<HealthCheckName, string> = {
-  concentration: 'Largest holding',
-  sector: 'Sector spread',
-  income: 'Income consistency',
-  drift: 'Distance from your targets',
-}
+const TITLES = HEALTH_TITLES
 const RULES: Record<HealthCheckName, string> = {
   concentration: `Full marks when your largest holding is ${pct(HEALTH_RULES.concentration.full)} or less; none at ${pct(HEALTH_RULES.concentration.zero)} or more.`,
   sector: `Full marks when no sector is over ${pct(HEALTH_RULES.sector.full)}; none at ${pct(HEALTH_RULES.sector.zero)} or more.`,
@@ -41,12 +37,7 @@ function finding(check: HealthCheck): string {
   }
 }
 
-function band(score: number): { readonly label: string; readonly tone: 'gain' | 'gold' | 'warn' | 'loss' } {
-  if (score >= 80) return { label: 'Strong', tone: 'gain' }
-  if (score >= 60) return { label: 'Fair', tone: 'gold' }
-  if (score >= 40) return { label: 'Needs attention', tone: 'warn' }
-  return { label: 'Weak', tone: 'loss' }
-}
+const band = healthBand
 
 function Meter({ value, max, label }: { readonly value: number; readonly max: number; readonly label: string }) {
   return (
@@ -130,11 +121,7 @@ export function HealthPage() {
   }
 
   const byMarket = view.totals.coverage.complete
-  const health = scorePortfolioHealth({
-    holdings: view.holdings.map((h) => ({ symbol: h.symbol, sector: h.sector, value: byMarket && h.marketValue !== null ? h.marketValue : h.costBasis })),
-    monthsWithIncome: data.dividendEvents.length === 0 ? null : income.last12Months.filter((m) => m.received.gt(0)).length,
-    targets: data.targets,
-  })
+  const health = portfolioHealth(view, data, income)
   const score = health.score ?? 0
   const level = band(score)
   const missingSector = view.holdings.filter((h) => h.sector === null || h.sector.trim() === '').map((h) => h.symbol)

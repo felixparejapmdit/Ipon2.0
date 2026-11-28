@@ -3203,8 +3203,7 @@ function getAllDividendEvents(){
 }
 
 function getEffectiveTxs(){
-  if(Array.isArray(txs)&&txs.length>0)return txs;
-  return DEFAULT_DEMO_TXS;
+  return Array.isArray(txs)?txs:[];
 }
 
 function getHoldingSharesOnDate(sym, onDate){
@@ -3240,7 +3239,7 @@ function getHoldingShareCount(sym, onDate){
     const h=active.find(r=>r.sym===sym);
     return h&&h.shares>0?h.shares:0;
   }
-  return getHoldingSharesOnDate(sym, onDate)||DEFAULT_DEMO_SHARES[sym]||0;
+  return getHoldingSharesOnDate(sym, onDate)||0;
 }
 
 function setDivCalTab(tab){
@@ -3299,7 +3298,7 @@ function renderDivCal(){
   const allEvents=getAllDividendEvents();
 
   // STRICT FILTER FOR UPCOMING: Currently owned stocks
-  const ownedSyms=activeSyms().length>0?activeSyms().sort():Object.keys(DEFAULT_DEMO_SHARES).sort();
+  const ownedSyms=activeSyms().sort();
   const currentOwnedEvents=allEvents.filter(e=>isHoldingOwned(e.sym));
 
   // Populate Ticker Filter Dropdown
@@ -4791,26 +4790,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSidebar();clos
 
 /* ── BOOT ────────────────────────────────────────────────────────────── */
 applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'light':'dark');
+// Hotfix 2026-11-28: startup never seeds demo trades or rewrites saved records.
 const hadSaved=load();
-if(!hadSaved || !txs.length){
-  txs = DEFAULT_DEMO_TXS.map(t => ({...t}));
-  nextId = txs.length + 1;
-  for(const s of new Set(txs.map(t => t.sym))) colorFor(s);
-  if(!Object.keys(prices).length){
-    prices = {...DEFAULT_DEMO_PRICES};
-  }
-}else{
-  const areit = txs.find(t => t.sym === 'AREIT');
-  if(areit && areit.d < '2025-01-01'){
-    areit.d = '2025-02-14';
-  }
-  if(!txs.some(t => t.sym === 'RFM') && !savedGidConfig){
-    const rfmTx = DEFAULT_DEMO_TXS.find(t => t.sym === 'RFM');
-    if(rfmTx) txs.push({...rfmTx, id: txs.length + 1});
-    if(!prices.RFM) prices.RFM = DEFAULT_DEMO_PRICES.RFM;
-    colorFor('RFM');
-  }
-}
 renderAll();
 setupNavSpy();
 // Restore gid fields

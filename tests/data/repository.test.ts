@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it } from 'vitest'
+import { analyzeDividendIncome } from '../../src/core/calculations/dividendIncome'
 import { createBackup, verifyBackup } from '../../src/core/migration/backup'
 import { migrateLegacy } from '../../src/core/migration/legacy'
 import { openDatabase, type IponDatabase } from '../../src/data/db'
@@ -173,5 +174,13 @@ describe('demo portfolio', () => {
     expect(data.events.every((e) => e.symbol.startsWith('X'))).toBe(true)
     expect(Object.values(data.profiles).every((p) => p.name?.includes('(fictional)'))).toBe(true)
     expect((await readPortfolio(real)).events).toEqual([])
+  })
+
+  it('keeps the demo year totals equal to what its dividend dates add up to', async () => {
+    const demo = freshDb()
+    await seedDemo(demo, new Date('2026-11-29T09:00:00+08:00'))
+    const data = await readPortfolio(demo)
+    const income = analyzeDividendIncome({ events: data.events, dividends: data.dividendEvents, today: '2026-11-29' })
+    expect(income.byYear.map((y) => [y.year, y.net.toFixed(2)])).toEqual(data.dividendYearTotals.map((t) => [t.year, Number(t.amount).toFixed(2)]))
   })
 })

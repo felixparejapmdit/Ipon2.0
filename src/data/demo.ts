@@ -38,11 +38,22 @@ export async function seedDemo(db: IponDatabase, now: Date = new Date()): Promis
     await db.events.bulkPut(events)
     await db.quotes.bulkAdd(Object.entries(PRICES).map(([symbol, price]) => ({ symbol, price, asOf, source: 'demo (fictional)' })))
     await db.profiles.bulkPut(Object.entries(PROFILES).map(([symbol, profile]) => ({ symbol, ...profile })))
-    await db.dividendYearTotals.bulkPut([{ year: '2025', amount: '18450.75' }, { year: '2026', amount: '21980.40' }])
+    // Year totals equal what the dividend dates below add up to (net of 10% tax), paid as of 2026-11-29.
+    await db.dividendYearTotals.bulkPut([{ year: '2025', amount: '561.60' }, { year: '2026', amount: '6966.00' }])
+    const dividend = (id: string, symbol: string, exDate: string, payDate: string, ratePerShare: string) => ({ id, symbol, exDate, payDate, ratePerShare, type: 'Cash', source: 'Demo (fictional)' })
     await db.dividendEvents.bulkPut([
-      { id: 'demo-div-1', symbol: 'XREIT', exDate: '2026-08-20', payDate: '2026-09-12', ratePerShare: '0.054', type: 'Cash', source: 'Demo (fictional)' },
-      { id: 'demo-div-2', symbol: 'XTEL', exDate: '2026-08-28', payDate: '2026-09-18', ratePerShare: '48', type: 'Cash', source: 'Demo (fictional)' },
-      { id: 'demo-div-3', symbol: 'XBNK', exDate: '2026-10-09', payDate: '2026-10-30', ratePerShare: '1.25', type: 'Cash', source: 'Demo (fictional)' },
+      dividend('demo-div-4', 'XREIT', '2025-11-20', '2025-12-10', '0.052'),
+      dividend('demo-div-5', 'XREIT', '2026-02-20', '2026-03-12', '0.053'),
+      dividend('demo-div-6', 'XTEL', '2026-03-05', '2026-03-27', '40'),
+      dividend('demo-div-7', 'XBNK', '2026-04-08', '2026-04-29', '1.10'),
+      dividend('demo-div-8', 'XREIT', '2026-05-20', '2026-06-11', '0.053'),
+      dividend('demo-div-1', 'XREIT', '2026-08-20', '2026-09-12', '0.054'),
+      dividend('demo-div-2', 'XTEL', '2026-08-28', '2026-09-18', '48'),
+      dividend('demo-div-3', 'XBNK', '2026-10-09', '2026-10-30', '1.25'),
+      dividend('demo-div-9', 'XPWR', '2026-11-05', '2026-11-20', '0.35'),
+      // Declared: ex-date passed (shares fixed), and one whose ex-date is still ahead.
+      dividend('demo-div-10', 'XREIT', '2026-11-20', '2026-12-11', '0.055'),
+      dividend('demo-div-11', 'XFOOD', '2026-12-15', '2027-01-08', '0.40'),
     ])
     await db.cashFlow.bulkPut([
       { id: 'demo-income-1', kind: 'income', date: '2026-11-15', category: 'Salary', description: 'Payroll', amount: '52000', recurring: true, notes: '' },

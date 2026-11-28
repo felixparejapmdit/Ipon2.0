@@ -32,6 +32,10 @@
   --warn-soft: rgba(180, 83, 9, 0.1);
   --focus: #1d4ed8;
   --scrim: rgba(11, 18, 32, 0.45);
+  /* Dividend income by certainty: one gold ramp, ordinal-validated on #ffffff (dataviz validate_palette.js). */
+  --income-received: #7a5200;
+  --income-declared: #b07a06;
+  --income-projected: #d99a14;
   --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
 }
 
@@ -62,6 +66,10 @@
   --warn-soft: rgba(251, 191, 36, 0.12);
   --focus: #f5c451;
   --scrim: rgba(2, 4, 10, 0.66);
+  /* Most certain is most prominent on navy; ordinal-validated on #121a2c. */
+  --income-received: #f5c451;
+  --income-declared: #d39a1c;
+  --income-projected: #8f6512;
   --card-shadow: none;
 }
 
@@ -90,6 +98,9 @@
   --color-loss-soft: var(--loss-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
+  --color-income-received: var(--income-received);
+  --color-income-declared: var(--income-declared);
+  --color-income-projected: var(--income-projected);
   --color-focus: var(--focus);
   --shadow-card: var(--card-shadow);
 }

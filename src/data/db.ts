@@ -1,7 +1,21 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { LedgerEvent } from '../core/calculations/ledger'
 import type { PriceQuote } from '../core/calculations/valuation'
 import type { CashFlowEntry, DividendEvent, MigrationCounts, MigrationFlag, NetWorthSnapshot, SymbolProfile } from '../core/migration/legacy'
+import type { Collection, Conflict, OutboxEntry } from '../features/sync/ports'
+
+/** Outbox row; `seq` is assigned by the database. */
+export type OutboxRow = Omit<OutboxEntry, 'seq'> & { readonly seq?: number }
+export interface SyncRev {
+  readonly collection: Collection
+  readonly docId: string
+  readonly rev: number
+}
+/** Device-local sync state: the account this device's data belongs to, and the pull cursor. Never synced. */
+export interface SyncStateRow {
+  readonly key: 'boundUid' | 'cursor'
+  readonly value: string | number
+}
 
 export type StoredEvent = LedgerEvent & { readonly createdAt: string }
 export type StoredQuote = PriceQuote & { readonly id?: number }
@@ -39,6 +53,10 @@ export type IponDatabase = Dexie & {
   dividendEvents: EntityTable<StoredDividendEvent, 'id'>
   settings: EntityTable<Setting, 'key'>
   importBatches: EntityTable<ImportBatch, 'id'>
+  outbox: EntityTable<OutboxRow, 'seq'>
+  syncRevs: Table<SyncRev, [Collection, string]>
+  conflicts: EntityTable<Conflict, 'id'>
+  syncState: EntityTable<SyncStateRow, 'key'>
 }
 
 /** Real data and the fictional demo live in separate databases so they can never mix. */
@@ -57,6 +75,14 @@ export function openDatabase(name: string): IponDatabase {
     dividendEvents: 'id, symbol, exDate, payDate',
     settings: 'key',
     importBatches: 'id, importedAt',
+  })
+  // v2 (Stage 04, docs/07): additive only — sync stores; existing stores and rows are untouched.
+  // Forward-only: IndexedDB cannot downgrade, so a rollback reverts the features, not this version.
+  db.version(2).stores({
+    outbox: '++seq, [collection+docId]',
+    syncRevs: '[collection+docId]',
+    conflicts: 'id, [collection+docId]',
+    syncState: 'key',
   })
   return db
 }

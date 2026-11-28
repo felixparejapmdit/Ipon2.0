@@ -1,6 +1,8 @@
+import type { Table } from 'dexie'
 import type { LedgerEvent } from '../core/calculations/ledger'
 import type { PriceQuote } from '../core/calculations/valuation'
 import type { CashFlowEntry, MigratedPortfolio, NetWorthSnapshot, SymbolProfile } from '../core/migration/legacy'
+import type { Collection } from '../features/sync/ports'
 import type { ImportBatch, IponDatabase, StoredDividendEvent, StoredEvent, StoredQuote, YearTotal } from './db'
 
 export interface PortfolioData {
@@ -40,6 +42,65 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const allTables = (db: IponDatabase) => [
   db.events, db.quotes, db.profiles, db.cashFlow, db.snapshots, db.dividendYearTotals, db.dividendEvents, db.settings, db.importBatches,
 ]
+
+// ---- Sync outbox (docs/07): while this device is bound to an account, every write queues itself in the same transaction.
+const SYNCED_SETTINGS = ['cash', 'targets'] as const
+const withSync = (db: IponDatabase, ...tables: readonly Table[]) => [...tables, db.outbox, db.syncState]
+
+/** The account this device's data is bound to, or null while sync is off. */
+export async function syncBinding(db: IponDatabase): Promise<string | null> {
+  const row = await db.syncState.get('boundUid')
+  return typeof row?.value === 'string' ? row.value : null
+}
+
+async function queue(db: IponDatabase, collection: Collection, docId: string, data: unknown | null): Promise<void> {
+  if ((await syncBinding(db)) === null) return
+  await db.outbox.add({ opId: crypto.randomUUID(), collection, docId, data, at: Date.now() })
+}
+
+/** Every record that syncs, by collection and id; quotes sync by symbol with the latest price. Import archives never sync. */
+async function syncRecords(db: IponDatabase): Promise<Map<string, { readonly collection: Collection; readonly docId: string; readonly data: unknown }>> {
+  const out = new Map<string, { readonly collection: Collection; readonly docId: string; readonly data: unknown }>()
+  const add = (collection: Collection, docId: string, data: unknown) => out.set(`${collection}/${docId}`, { collection, docId, data })
+  for (const e of await db.events.toArray()) add('events', e.id, e)
+  const latest = new Map<string, StoredQuote>()
+  for (const q of await db.quotes.orderBy('asOf').toArray()) latest.set(q.symbol, q)
+  for (const [symbol, { id: _id, ...q }] of latest) add('quotes', symbol, q)
+  for (const p of await db.profiles.toArray()) add('profiles', p.symbol, p)
+  for (const c of await db.cashFlow.toArray()) add('cashFlow', c.id, c)
+  for (const s of await db.snapshots.toArray()) add('snapshots', s.date, s)
+  for (const y of await db.dividendYearTotals.toArray()) add('dividendYearTotals', y.year, y)
+  for (const d of await db.dividendEvents.toArray()) add('dividendEvents', d.id, d)
+  for (const key of SYNCED_SETTINGS) {
+    const row = await db.settings.get(key)
+    if (row !== undefined) add('settings', key, row)
+  }
+  return out
+}
+
+/** After a whole-portfolio replacement: deletions for records that went away, puts for everything now present. */
+async function queueReplacement(db: IponDatabase, before: Map<string, { readonly collection: Collection; readonly docId: string }>): Promise<void> {
+  const after = await syncRecords(db)
+  for (const [key, rec] of before) if (!after.has(key)) await queue(db, rec.collection, rec.docId, null)
+  for (const rec of after.values()) await queue(db, rec.collection, rec.docId, rec.data)
+}
+
+/** Turns sync on for this device: binds its data to the account and queues every record for upload. */
+export async function bindSync(db: IponDatabase, uid: string): Promise<void> {
+  await db.transaction('rw', withSync(db, ...allTables(db)), async () => {
+    const current = await syncBinding(db)
+    if (current !== null && current !== uid) throw new Error('This device’s data belongs to another account.')
+    await db.syncState.put({ key: 'boundUid', value: uid })
+    if (current === null) for (const rec of (await syncRecords(db)).values()) await queue(db, rec.collection, rec.docId, rec.data)
+  })
+}
+
+/** Turns sync off for this device; records stay, unsent changes and sync state are dropped. */
+export async function unbindSync(db: IponDatabase): Promise<void> {
+  await db.transaction('rw', [db.outbox, db.syncRevs, db.conflicts, db.syncState], async () => {
+    await Promise.all([db.outbox.clear(), db.syncRevs.clear(), db.conflicts.clear(), db.syncState.clear()])
+  })
+}
 
 async function clearPortfolio(db: IponDatabase): Promise<void> {
   await Promise.all([
@@ -82,7 +143,8 @@ export async function readPortfolio(db: IponDatabase): Promise<PortfolioData> {
 
 /** Replaces the portfolio with migrated legacy data in one transaction and keeps the raw file (docs/09). */
 export async function importLegacy(db: IponDatabase, migrated: MigratedPortfolio, batch: ImportBatchInput): Promise<void> {
-  await db.transaction('rw', allTables(db), async () => {
+  await db.transaction('rw', withSync(db, ...allTables(db)), async () => {
+    const before = await syncRecords(db)
     await clearPortfolio(db)
     await db.events.bulkPut(migrated.events.map((event) => ({ ...event, createdAt: batch.importedAt })))
     await db.quotes.bulkAdd(migrated.quotes.map((quote) => ({ ...quote })))
@@ -102,25 +164,36 @@ export async function importLegacy(db: IponDatabase, migrated: MigratedPortfolio
       counts: migrated.counts,
       flags: migrated.flags,
     })
+    await queueReplacement(db, before)
   })
 }
 
 /** Adds a new event; an existing id is an error, never a silent overwrite. */
 export async function recordTrade(db: IponDatabase, event: LedgerEvent, createdAt: string): Promise<void> {
-  await db.events.add({ ...event, createdAt })
+  await db.transaction('rw', withSync(db, db.events), async () => {
+    const row = { ...event, createdAt }
+    await db.events.add(row)
+    await queue(db, 'events', event.id, row)
+  })
 }
 
 /** Deletes an event and returns it so the caller can offer undo. */
 export async function deleteEvent(db: IponDatabase, id: string): Promise<StoredEvent | undefined> {
-  return db.transaction('rw', db.events, async () => {
+  return db.transaction('rw', withSync(db, db.events), async () => {
     const event = await db.events.get(id)
-    if (event !== undefined) await db.events.delete(id)
+    if (event !== undefined) {
+      await db.events.delete(id)
+      await queue(db, 'events', id, null)
+    }
     return event
   })
 }
 
 export async function restoreEvent(db: IponDatabase, event: StoredEvent): Promise<void> {
-  await db.events.put(event)
+  await db.transaction('rw', withSync(db, db.events), async () => {
+    await db.events.put(event)
+    await queue(db, 'events', event.id, event)
+  })
 }
 
 export async function nextSequence(db: IponDatabase): Promise<number> {
@@ -130,11 +203,18 @@ export async function nextSequence(db: IponDatabase): Promise<number> {
 
 /** Stores a price; history is kept and valuation uses the latest as-of time. */
 export async function setPrice(db: IponDatabase, quote: PriceQuote): Promise<void> {
-  await db.quotes.add({ ...quote })
+  await db.transaction('rw', withSync(db, db.quotes), async () => {
+    await db.quotes.add({ ...quote })
+    await queue(db, 'quotes', quote.symbol, { ...quote })
+  })
 }
 
 export async function setCash(db: IponDatabase, amount: string): Promise<void> {
-  await db.settings.put({ key: 'cash', value: amount })
+  await db.transaction('rw', withSync(db, db.settings), async () => {
+    const row = { key: 'cash', value: amount }
+    await db.settings.put(row)
+    await queue(db, 'settings', 'cash', row)
+  })
 }
 
 export async function exportPayload(db: IponDatabase): Promise<PortfolioPayload> {
@@ -151,7 +231,8 @@ function isPortfolioPayload(value: unknown): value is PortfolioPayload {
 /** Replaces the portfolio with a verified backup payload in one transaction. */
 export async function restorePayload(db: IponDatabase, payload: unknown): Promise<void> {
   if (!isPortfolioPayload(payload)) throw new Error('This backup does not contain an IPON portfolio.')
-  await db.transaction('rw', allTables(db), async () => {
+  await db.transaction('rw', withSync(db, ...allTables(db)), async () => {
+    const before = await syncRecords(db)
     await clearPortfolio(db)
     await db.events.bulkPut([...payload.events])
     await db.quotes.bulkAdd(payload.quotes.map((quote) => ({ ...quote })))
@@ -163,58 +244,84 @@ export async function restorePayload(db: IponDatabase, payload: unknown): Promis
     await db.settings.put({ key: 'cash', value: payload.cash })
     await db.settings.put({ key: 'targets', value: asTargets((payload as { readonly targets?: unknown }).targets) })
     await db.importBatches.bulkPut([...payload.importBatches])
+    await queueReplacement(db, before)
   })
 }
 
 export async function saveCashFlowEntry(db: IponDatabase, entry: CashFlowEntry): Promise<void> {
-  await db.cashFlow.put(entry)
+  await db.transaction('rw', withSync(db, db.cashFlow), async () => {
+    await db.cashFlow.put(entry)
+    await queue(db, 'cashFlow', entry.id, entry)
+  })
 }
 
 /** Deletes an income or expense entry and returns it so the caller can offer undo. */
 export async function deleteCashFlowEntry(db: IponDatabase, id: string): Promise<CashFlowEntry | undefined> {
-  return db.transaction('rw', db.cashFlow, async () => {
+  return db.transaction('rw', withSync(db, db.cashFlow), async () => {
     const entry = await db.cashFlow.get(id)
-    if (entry !== undefined) await db.cashFlow.delete(id)
+    if (entry !== undefined) {
+      await db.cashFlow.delete(id)
+      await queue(db, 'cashFlow', id, null)
+    }
     return entry
   })
 }
 
 /** Sets or clears (empty text) a stock's sector, keeping the rest of its profile. */
 export async function setSector(db: IponDatabase, symbol: string, sector: string): Promise<void> {
-  await db.transaction('rw', db.profiles, async () => {
+  await db.transaction('rw', withSync(db, db.profiles), async () => {
     const { sector: _old, ...rest } = (await db.profiles.get(symbol)) ?? { symbol }
     const value = sector.trim()
-    await db.profiles.put(value === '' ? { ...rest, symbol } : { ...rest, symbol, sector: value })
+    const row = value === '' ? { ...rest, symbol } : { ...rest, symbol, sector: value }
+    await db.profiles.put(row)
+    await queue(db, 'profiles', symbol, row)
   })
 }
 
 /** Saves a dividend date (declared or paid), replacing a record with the same id. */
 export async function saveDividendEvent(db: IponDatabase, record: StoredDividendEvent): Promise<void> {
-  await db.dividendEvents.put(record)
+  await db.transaction('rw', withSync(db, db.dividendEvents), async () => {
+    await db.dividendEvents.put(record)
+    await queue(db, 'dividendEvents', record.id, record)
+  })
 }
 
 /** Deletes a dividend date and returns it so the caller can offer undo. */
 export async function deleteDividendEvent(db: IponDatabase, id: string): Promise<StoredDividendEvent | undefined> {
-  return db.transaction('rw', db.dividendEvents, async () => {
+  return db.transaction('rw', withSync(db, db.dividendEvents), async () => {
     const record = await db.dividendEvents.get(id)
-    if (record !== undefined) await db.dividendEvents.delete(id)
+    if (record !== undefined) {
+      await db.dividendEvents.delete(id)
+      await queue(db, 'dividendEvents', id, null)
+    }
     return record
   })
 }
 
 /** Saves the net worth snapshot for a date, replacing an earlier one for the same date. */
 export async function saveSnapshot(db: IponDatabase, snapshot: NetWorthSnapshot): Promise<void> {
-  await db.snapshots.put(snapshot)
+  await db.transaction('rw', withSync(db, db.snapshots), async () => {
+    await db.snapshots.put(snapshot)
+    await queue(db, 'snapshots', snapshot.date, snapshot)
+  })
 }
 
 export async function setTargets(db: IponDatabase, targets: readonly Target[]): Promise<void> {
-  await db.settings.put({ key: 'targets', value: targets.map((t) => ({ symbol: t.symbol, weightPct: t.weightPct })) })
+  await db.transaction('rw', withSync(db, db.settings), async () => {
+    const row = { key: 'targets', value: targets.map((t) => ({ symbol: t.symbol, weightPct: t.weightPct })) }
+    await db.settings.put(row)
+    await queue(db, 'settings', 'targets', row)
+  })
 }
 
-/** Removes every record on this device for this database, including import archives. */
+/**
+ * Removes every record on this device for this database, including import archives, and turns sync off for it.
+ * Cloud copies are untouched; deleting those is a separate, explicit account action.
+ */
 export async function deleteAllData(db: IponDatabase): Promise<void> {
-  await db.transaction('rw', allTables(db), async () => {
+  await db.transaction('rw', [...allTables(db), db.outbox, db.syncRevs, db.conflicts, db.syncState], async () => {
     await clearPortfolio(db)
     await db.importBatches.clear()
+    await Promise.all([db.outbox.clear(), db.syncRevs.clear(), db.conflicts.clear(), db.syncState.clear()])
   })
 }

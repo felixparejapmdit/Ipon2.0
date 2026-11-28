@@ -1,0 +1,6 @@
+# 09 Migration And Backup
+
+## Legacy contract
+Preserve raw pse-v3: txs, prices, dividendsByYear, dividendsByStock, sheetDivEvents, nextId, autoLive, gid, cash, snapshots, divCalendar, targets, expenses, income, nextExpId, nextIncId, meta.brand/company/sector. Support older numeric dividends field. Audit theme and other settings; never migrate pse-apikey into backups/cloud. Preserve unknown fields in protected local archive for review.
+## Procedure
+Owner exports from original origin before any deployment/domain change. Browser storage is origin-specific. Versioned JSON envelope, schema validation, checksum, counts, preview and warnings. Keep raw original untouched; migrate into separate database transaction, reconcile counts, shares, basis, realized, dividends and cash. Flag duplicates/invalid rows; no silent discard. Document formula-driven differences separately. Reimport is idempotent or explicit separate portfolio. Rollback restores old app and raw backup; never clear legacy storage automatically. Test empty, corrupt, dividend-only, negative cash, old schema, interrupted import and cross-origin restore. Cloud upload requires explicit consent. Export and deletion remain available after downgrade.

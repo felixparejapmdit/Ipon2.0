@@ -1,0 +1,6 @@
+# 04 Page Specifications
+
+## Private screens
+Overview: value, remaining cost basis, realized/unrealized returns, dividends, net result, allocation and data freshness. Holdings: sortable table/cards, detail drawer, cost and price source. Transactions: quick buy/sell, fees, preview, edit/delete confirmation and audit. Dividends: monthly bars, received/declared/projected distinctions, calendar and reconciliation. Analytics: benchmark only with valid data, health explanation, rebalance targets. Goals: target income, scenario assumptions, progress. Simulator: isolated hypothetical trades, never writes ledger. Net worth/cash flow: snapshots, assets/liabilities and income/expenses with no double counting. Reports: period filters, PDF/export, methodology. Settings: theme, privacy, backup, account, sync, billing and deletion.
+## Public screens
+/ hero, interactive preview, problems/solutions, signature features, mobile/desktop, imports, trust, pricing, FAQ, CTA. /features, /pricing, /demo, /tools, /trust, /roadmap, /changelog, /faq, /privacy, /terms, /disclaimer. /app/* private. Demo is isolated fictional data; reset and no signup required. No fake testimonials. Phase 2 /stocks/* and /learn/*. Each page needs loading, empty, error and responsive acceptance states.

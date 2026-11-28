@@ -1,0 +1,9 @@
+# Master prompt — paste into Claude Code
+Act as a senior fintech product engineer, UI/UX designer, security engineer and QA lead. Transform the existing IPON PSE Portfolio Tracker into the approved IPON 2.0 commercial PWA. Premium sales-ready UI/UX, financial accuracy, privacy and preservation are mandatory.
+
+Read CLAUDE.md, AGENTS.md, PLAN.md, docs/02_LEGACY_AUDIT.md, docs/09_MIGRATION_AND_BACKUP.md and docs/19_DEVELOPMENT_TRACKER.md. Inspect actual repository structure, git status, index.html, manifest.json, sw.js, .agents and deployment configuration without changing anything. Compare actual code with the preliminary audit; identify all modules, storage fields, dependencies, formulas and integrations. Identify data licensing, secret exposure, migration and commercial hosting risks. Do not read or transmit personal browser storage or credentials.
+
+For this first session perform Stage 00 only. Return: current architecture, feature parity inventory, data schema, calculation risks, proposed branch/backup strategy, test baseline, prioritized tasks, unresolved decisions and recommended Stage 01 plan. State what you could not verify. Do not write application code, install dependencies, change files, push or deploy. Wait for my approval. In subsequent approved stages read the relevant specs, implement small changes, run tests, show screenshots where applicable, update tracker and decision log, and stop at the next gate.
+
+## Continuing sessions (after Stage 00, approved 2026-11-28)
+Stage 00 is complete. Read CLAUDE.md, AGENTS.md, PLAN.md and docs/19–20, then only the specs for the current stage. Apply docs/21–24: load the mapped skills and MCP tools, follow the session loop, pass the docs/23 browser gates for any UI work, and report progress, skills/MCP actually used, evidence, risks, rollback and the next step. Do not restart completed work. Stop at each stage gate for owner approval.

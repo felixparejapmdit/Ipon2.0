@@ -1,0 +1,40 @@
+# 20 Decision Log
+
+## Decisions and unresolved items
+Approved: IPON 2.0 scope, premium UI/UX, legacy preservation, 19 additions with launch/Phase 2 separation, no coding during planning. Proposed technical baseline: React/Vite/TS, Firebase production, local-first Dexie, weighted-average engine, PHP 99/999 pricing and founding offer. Confirm detailed schema, entitlement/grandfathering, sync policy and provider choices during audit.
+| Open decision | Required evidence |
+|---|---|
+| Market data rights | Written terms/permission for Phisix/PSE EDGE or replacement |
+| Broker formats | Anonymized samples and parser tests |
+| Payment provider | Fees, recurring support, webhook/refund policy |
+| Trademark/domain | Availability and clearance |
+| Firebase costs | Usage estimates, billing/quota plan |
+| PWA behavior | Actual manifest/service worker review |
+| Financial reconciliation | Independent fixtures and migration comparison |
+| Legal/tax | Qualified Philippine review |
+## Decision template
+ID, date, status, context, options, chosen approach, rationale, consequences, owner approval, evidence. Do not treat a proposal as verified fact.
+
+## Decisions recorded 2026-11-28
+| ID | Status | Decision | Evidence / approval |
+|---|---|---|---|
+| D-001 | Approved | Stage 00 audit accepted; proceed to Stage 01 | Owner: "i approved please proceed" |
+| D-002 | Approved | Supplementary instructions adopted (skills/MCP use, premium UI, value-first presentation, browser quality gates, docs 21–24) | Owner message 2026-11-28 |
+| D-003 | Done (local) | Preservation: tag `legacy-v1` → `e52adab`; WIP on `wip/legacy-ui-polish`; work on `develop/ipon-v2`; nothing pushed | docs/19 session record |
+| D-004 | Approved for v2 | Not carried into v2: boot-time record rewrites, demo data written into user storage, simulated "Auto-Pilot/Sync", unsourced dividend database shown as fact, BUY/DON'T BUY signal, personalized AI "analysis for my position" | Stage 00 critical findings |
+| D-005 | Approved; rates pending qualified review | Tax and fee rates are versioned by effective date with sources. Stock transaction tax: 0.6% to 2025-06-30, 0.1% from 2025-07-01 (RA 12214). Dividend final tax 10% for resident individuals (other taxpayer classes differ) | PwC PH Tax Alert 14; RA 12214 text |
+| D-006 | Approved | Stage 01 toolchain limited to TypeScript, Vitest and decimal.js; React/Vite app, Tailwind and PWA tooling start in Stage 02 | Stage 00 plan §13 |
+| D-007 | Done | `.playwright-mcp/` removed; cited screenshots kept in `qa/evidence/stage-00/` (gitignored) | Owner approval of D10 |
+
+## Open questions for the owner (2026-11-28)
+| ID | Question |
+|---|---|
+| Q-01 | Does a Vercel deployment exist, and what is its URL? Only GitHub Pages was found. |
+| Q-02 | Deploy a minimal hotfix to the live legacy app to stop record rewrites and demo seeding? Needs an explicit "deploy" approval. |
+| Q-03 | Are the legacy demo trades real holdings? If yes, they are public in the deployed source and history. |
+| Q-04 | Is `PSE_DIVIDEND_DATABASE` sourced from real disclosures? If not, remove rather than relabel. |
+| Q-05 | Repository visibility before pushing docs or branches (public repo; Pages serves `main`). |
+| Q-06 | v2 origin: same origin (automatic local migration) or a new Firebase domain (manual export/import)? |
+| Q-07 | Free vs Pro for generic CSV/Excel import and the personalized dashboard. |
+| Q-08 | Approve the project skills proposal in docs/22? |
+| Q-09 | Approve MCP additions (Firebase, shadcn) and fixes (GitHub token, Vercel authorization)? |

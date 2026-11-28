@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Tool artifacts and local QA evidence (may contain local data; see docs/23)
+.playwright-mcp/
+qa/evidence/
+
+# OS / editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+# 08 Financial Engine
+
+## Calculation policy
+Use Decimal.js; deterministic ordering by trade date and stable sequence. Weighted-average cost basis: buy adds gross purchase plus applicable fees; average = remaining basis / shares. Sell rejects oversell, removes sold quantity × pre-sale average; realized = net sale proceeds minus removed basis. Full liquidation clears residual basis under documented rounding policy. Unrealized = known market value minus remaining basis; missing price is unknown, not zero or cost. Net result = realized + unrealized + received net dividends, with incomplete coverage flagged. Separate invested cost, deposits, cash and net worth. Never double-count dividends or cash transfers.
+## Fixtures
+Buy 100 at 10 with fee 10: basis 1010, average 10.10. Sell 40 at 12 with fee 5: net 475, removed basis 404, realized 71, remaining 60 shares/basis 606. At price 11: value 660, unrealized 54. With received net dividend 20: net result 145. Split 2:1: 120 shares, basis 606, average 5.05. Test oversell, zero holdings, missing price, same-day order, duplicate imports, rounding and negative returns.
+## Returns and rates
+Label simple return denominator; do not equate net result / remaining cost with lifetime return. TWR requires valuations around flows; XIRR requires dated cash flows and valid solution; suppress unavailable metrics. Benchmark uses matching dates and return type. Version fees, taxes and board lots by effective date and source; verify official rates before release. Corporate actions require explicit adjustment and review; rights exercise creates cost-bearing acquisition, fractional handling documented. Forecasts are scenarios, not promises.

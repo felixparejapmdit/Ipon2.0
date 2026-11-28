@@ -1,0 +1,4 @@
+# 18 Acceptance Criteria
+
+## Definition of done
+Every feature: approved scope, actual implementation, responsive accessible UI, validation, loading/empty/error/offline states as applicable, automated tests, documented data provenance, no regression, owner review. Core: all legacy features inventoried and preserved or explicitly approved replacement. Finance: independent fixtures pass and differences explained. Migration: original untouched, idempotent import, counts and totals reconciled, rollback tested. Security: cross-user denial, secrets server-side, no sensitive logs. Commercial: signed webhooks, downgrade/export, honest pricing. Public: indexable content, private data excluded. Signature features: all acceptance behaviors in docs/05; Phase 2 in docs/17. Release requires evidence links in tracker and owner signoff; unresolved critical issues block launch.

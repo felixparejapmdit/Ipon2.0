@@ -1,0 +1,4 @@
+# 11 Security And Privacy
+
+## Threat controls
+Threats: cross-user access, XSS via imports, exposed secrets, webhook replay, account takeover, offline device exposure, data leakage via analytics. Deny-by-default Firestore rules, emulator tests for cross-user access, server-side authorization, validated inputs, CSP, safe rendering, dependency scans, rate limits and secret rotation. Never trust client entitlements. No financial values, identifiers or raw statements in analytics/logs. Local-first is not encryption; disclose shared-device risks. Provide privacy masking, explicit sync consent, export, deletion and retention policy. Clear sensitive caches on sign-out with user warning; preserve unsynced data safely. Review Philippine Data Privacy Act, applicable SEC boundaries, tax/business obligations with qualified advisers. No personalized trade recommendations. Trust page describes actual controls only.

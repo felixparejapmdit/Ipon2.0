@@ -2,8 +2,29 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "hosting": {
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*", "**/*.map"],
+    "trailingSlash": true,
+    "rewrites": [{ "source": "/app/**", "destination": "/app/index.html" }],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+          { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+          { "key": "X-Frame-Options", "value": "DENY" }
+        ]
+      },
+      { "source": "/assets/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+      { "source": "/app/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    ]
+  },
   "emulators": {
     "singleProjectMode": true,
+    "hosting": { "host": "127.0.0.1", "port": 5417 },
     "auth": { "host": "127.0.0.1", "port": 9317 },
     "firestore": { "host": "127.0.0.1", "port": 8317, "websocketPort": 9318 },
     "hub": { "host": "127.0.0.1", "port": 4417 },

@@ -17,6 +17,7 @@ Deliver a premium, conversion-oriented fintech experience for Filipino dividend 
 | 07 | Founding Members beta | Feedback, fixes, release evidence |
 | 08 | Production launch | Owner approval, deployment and rollback readiness |
 | 09 | Phase 2 growth | Alerts, Wrapped, Explorer, digest, referrals, Learn |
+| 10 | Possible future: global expansion | Not approved for build. Other markets, multi-currency and international brokers are deferred; the initial commercial release is PSE-only (D-046) |
 
 Target 6–8 weeks is a planning estimate, not a deadline. Do not sacrifice quality or launch gates. Phase 2 is post-launch. No native apps, actual trading, personalized buy/sell advice, crypto, MP2 or bonds in approved launch scope.
 

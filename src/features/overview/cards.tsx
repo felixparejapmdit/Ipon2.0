@@ -169,6 +169,30 @@ export function noteBackup(): void {
   }
 }
 
+const FIRST_OPEN_KEY = 'ipon-first-open'
+
+/** Remembers when this device first opened IPON with no records, to measure setup time (docs/16). */
+export function noteFirstOpen(): void {
+  try {
+    if (localStorage.getItem(FIRST_OPEN_KEY) === null) localStorage.setItem(FIRST_OPEN_KEY, String(Date.now()))
+  } catch {
+    // Blocked storage: setup time is simply not measured.
+  }
+}
+
+/** Minutes from first opening IPON to the first trade saved, or null when either moment is unknown. */
+export function minutesToFirstTrade(data: PortfolioData): number | null {
+  const opened = Number(read(FIRST_OPEN_KEY))
+  const first = Math.min(...data.events.map((event) => Date.parse(event.createdAt)).filter(Number.isFinite))
+  return opened > 0 && Number.isFinite(first) && first >= opened ? Math.round((first - opened) / 60_000) : null
+}
+
+/** Which of the five setup steps are done, read from the records themselves. */
+export function setupFlags(data: PortfolioData, view: PortfolioView, chosen: boolean, synced: boolean): readonly boolean[] {
+  // With no trades there is nothing to price, so that step only counts once trades exist.
+  return [data.events.length > 0, data.events.length > 0 && view.totals.coverage.complete, data.dividendEvents.length > 0 || data.dividendYearTotals.length > 0, chosen, read(BACKUP_KEY) !== null || synced]
+}
+
 /**
  * Guided setup (docs/01, docs/05). Each step's progress comes from the records themselves, so it resumes on any visit
  * and on any device without storing a separate state; only "hide" is remembered.
@@ -176,12 +200,13 @@ export function noteBackup(): void {
 export function SetupChecklist({ data, view, layout, onChooseFocus }: { readonly data: PortfolioData; readonly view: PortfolioView; readonly layout: DashboardLayout; readonly onChooseFocus: () => void }) {
   const status = useSyncStatus()
   const [hidden, setHidden] = useState(() => read(HIDE_KEY) === '1')
+  const flags = setupFlags(data, view, layout.chosen, status.bound !== null)
   const steps = [
-    { title: 'Add your trades', body: 'Import from the previous app, or record buys and sells with their fees.', done: data.events.length > 0, action: <a href={href.import}>Import</a> },
-    { title: 'Enter current prices', body: 'Holdings are valued at prices you enter; IPON never guesses one.', done: view.totals.coverage.complete, action: <a href={href.holdings}>Set prices</a> },
-    { title: 'Add your dividends', body: 'Payments you received and dates companies announce, for income by month.', done: data.dividendEvents.length > 0 || data.dividendYearTotals.length > 0, action: <a href={href.dividends}>Dividends</a> },
-    { title: 'Choose what you see first', body: 'Put dividends, growth or trading at the top of this page.', done: layout.chosen, action: <button type="button" onClick={onChooseFocus}>Choose</button> },
-    { title: 'Keep a copy safe', body: 'Download a backup, or turn on sync to use another device.', done: read(BACKUP_KEY) !== null || status.bound !== null, action: <a href={href.more}>Back up</a> },
+    { title: 'Add your trades', body: 'Import from the previous app, or record buys and sells with their fees.', done: flags[0] === true, action: <a href={href.import}>Import</a> },
+    { title: 'Enter current prices', body: 'Holdings are valued at prices you enter; IPON never guesses one.', done: flags[1] === true, action: <a href={href.holdings}>Set prices</a> },
+    { title: 'Add your dividends', body: 'Payments you received and dates companies announce, for income by month.', done: flags[2] === true, action: <a href={href.dividends}>Dividends</a> },
+    { title: 'Choose what you see first', body: 'Put dividends, growth or trading at the top of this page.', done: flags[3] === true, action: <button type="button" onClick={onChooseFocus}>Choose</button> },
+    { title: 'Keep a copy safe', body: 'Download a backup, or turn on sync to use another device.', done: flags[4] === true, action: <a href={href.more}>Back up</a> },
   ]
   const done = steps.filter((step) => step.done).length
   if (hidden || done === steps.length) return null

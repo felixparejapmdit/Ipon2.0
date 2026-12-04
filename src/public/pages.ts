@@ -87,6 +87,13 @@ export const PAGES: readonly PageMeta[] = [
     description: 'Where IPON keeps your records, how every number is calculated, and the tax and fee rates it uses, with their sources and effective dates.',
   },
   {
+    path: '/pricing/',
+    name: 'Pricing',
+    section: 'info',
+    title: 'IPON Pricing: Free and Pro Plans for PSE Investors | IPON',
+    description: 'IPON is free to use while it is tested. See what stays free, what the planned Pro plan adds, its proposed prices and how your records stay yours.',
+  },
+  {
     path: '/roadmap/',
     name: 'Roadmap',
     section: 'info',

@@ -10,4 +10,5 @@ Start with read-only Stage 00. Report findings and wait for owner approval befor
 - Present every feature by customer value with the checklist in docs/05. No fabricated testimonials, statistics or misleading financial claims.
 - Follow the session loop, report format and token rules in docs/24. Never trade quality, security, financial accuracy or tests for tokens.
 - Ask before installing tools, MCP servers or dependencies outside the approved stack, major architecture changes, paid services, production infrastructure changes, scope expansion, pushes or deployments.
+- The initial commercial release is PSE-only; global expansion is a possible future Stage 10, not to be built (D-046).
 - Playwright MCP writes to `.playwright-mcp/` (gitignored). Keep cited evidence screenshots in `qa/evidence/<stage>/` (gitignored, local only).

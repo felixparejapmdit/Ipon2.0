@@ -6,6 +6,7 @@ import { manilaDate } from '../../core/dates'
 import { createBackup } from '../../core/migration/backup'
 import { deleteAllData, exportPayload } from '../../data/repository'
 import { Button, Card, LinkButton, PageHeader, Segmented, Sheet, Switch } from '../../components/ui'
+import { FeedbackCard } from '../account/FeedbackCard'
 import { noteBackup } from '../overview/cards'
 import { usePortfolio } from '../portfolio/usePortfolio'
 
@@ -119,6 +120,8 @@ export function MorePage() {
             </Button>
           </div>
         </Card>
+
+        <FeedbackCard />
       </div>
 
       <Sheet

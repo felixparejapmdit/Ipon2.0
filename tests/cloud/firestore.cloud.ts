@@ -1,6 +1,6 @@
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app'
 import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signOut, type Auth } from 'firebase/auth'
-import { collection, connectFirestoreEmulator, deleteDoc, doc, getDocs, initializeFirestore, memoryLocalCache, serverTimestamp, setDoc, type Firestore } from 'firebase/firestore'
+import { addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getDocs, initializeFirestore, memoryLocalCache, serverTimestamp, setDoc, type Firestore } from 'firebase/firestore'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { firestoreCloud, recordId } from '../../src/data/firestoreCloud'
 import { syncOnce } from '../../src/features/sync/engine'
@@ -83,6 +83,33 @@ describe('Firestore cloud port in the emulator', () => {
     const own = doc(alice.fs, 'users', alice.uid, 'records', recordId('events', 'e2'))
     await expect(deleteDoc(doc(bob.fs, 'users', alice.uid, 'records', recordId('events', 'e2')))).rejects.toMatchObject(denied)
     await expect(deleteDoc(own)).resolves.toBeUndefined()
+  })
+
+  it('accepts well-formed feedback from its own author and never lets anyone read it back', async () => {
+    const feedback = { uid: alice.uid, kind: 'idea', message: 'Fictional suggestion', route: '#/dividends', version: '2.0.0-dev', setup: { minutesToFirstTrade: 2, stepsDone: 3 }, createdAt: serverTimestamp() }
+    await expect(addDoc(collection(alice.fs, 'feedback'), feedback)).resolves.toBeDefined()
+    await expect(getDocs(collection(alice.fs, 'feedback'))).rejects.toMatchObject(denied)
+    await expect(addDoc(collection(bob.fs, 'feedback'), feedback)).rejects.toMatchObject(denied)
+    await expect(addDoc(collection(alice.fs, 'feedback'), { ...feedback, message: 'x'.repeat(2001) })).rejects.toMatchObject(denied)
+    await expect(addDoc(collection(alice.fs, 'feedback'), { ...feedback, portfolio: { cash: '1' } })).rejects.toMatchObject(denied)
+  })
+
+  it('keeps roadmap votes private to the voter and limited to listed features', async () => {
+    const vote = doc(alice.fs, 'users', alice.uid, 'votes', 'wrapped')
+    await expect(setDoc(vote, { at: serverTimestamp() })).resolves.toBeUndefined()
+    await expect(getDocs(collection(alice.fs, 'users', alice.uid, 'votes'))).resolves.toHaveProperty('size', 1)
+    await expect(getDocs(collection(bob.fs, 'users', alice.uid, 'votes'))).rejects.toMatchObject(denied)
+    await expect(setDoc(doc(bob.fs, 'users', alice.uid, 'votes', 'learn'), { at: serverTimestamp() })).rejects.toMatchObject(denied)
+    await expect(setDoc(doc(alice.fs, 'users', alice.uid, 'votes', 'crypto'), { at: serverTimestamp() })).rejects.toMatchObject(denied)
+    await expect(deleteDoc(vote)).resolves.toBeUndefined()
+  })
+
+  it('takes one Founding Members application per account, only with consent', async () => {
+    const application = { persona: 'income', broker: 'Fictional Securities', consent: true, createdAt: serverTimestamp() }
+    await expect(setDoc(doc(alice.fs, 'foundingMembers', alice.uid), { ...application, consent: false })).rejects.toMatchObject(denied)
+    await expect(setDoc(doc(alice.fs, 'foundingMembers', alice.uid), application)).resolves.toBeUndefined()
+    await expect(setDoc(doc(alice.fs, 'foundingMembers', alice.uid), application)).rejects.toMatchObject(denied)
+    await expect(setDoc(doc(bob.fs, 'foundingMembers', alice.uid), application)).rejects.toMatchObject(denied)
   })
 
   it('refuses everything when signed out', async () => {

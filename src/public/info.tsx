@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { ArrowRight, Sparkles } from 'lucide-react'
+import { PHASE_2 } from '../content/roadmap'
 import { D } from '../core/decimal'
 import { CASH_DIVIDEND_FINAL_TAX_RESIDENT_INDIVIDUAL, PSE_TRANSACTION_FEE, SCCP_CLEARING_FEE, STOCK_TRANSACTION_TAX, VAT_ON_COMMISSION, type RatePeriod } from '../core/rates'
 import { LinkButton } from '../components/ui'
 import { formatDate, formatRate } from '../lib/format'
-import { DEMO_URL } from './shared'
+import { APP_URL, DEMO_URL } from './shared'
 import { Breadcrumbs } from './tools'
 
 /** When the wording of the privacy notice and disclaimer last changed. */
@@ -158,20 +159,69 @@ export function Privacy() {
   )
 }
 
+const FREE = ['One portfolio with unlimited trades', 'Holdings, gains and dividends received', 'Privacy mode, offline use and backups', 'Export of all your records, always', 'Every public calculator']
+const PRO = ['Sync between your phone and computer', 'Dividend projections, health score, what-if simulator and freedom journey', 'Annual reports and rebalancing', 'Broker statement imports, once tested', 'Several portfolios, planned']
+
+function Plan({ name, price, note, items, footer, highlight = false }: { readonly name: string; readonly price: string; readonly note: string; readonly items: readonly string[]; readonly footer: ReactNode; readonly highlight?: boolean }) {
+  return (
+    <div className={highlight ? 'flex flex-col rounded-2xl border-2 border-gold bg-surface p-5' : 'flex flex-col rounded-2xl border border-line bg-surface p-5'}>
+      <h2 className="!mb-0">{name}</h2>
+      <p className="mt-2 font-wide text-3xl font-semibold text-ink">{price}</p>
+      <p className="mt-1 text-sm">{note}</p>
+      <ul className="mt-4 flex-1">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <div className="mt-5">{footer}</div>
+    </div>
+  )
+}
+
+export function Pricing() {
+  return (
+    <Prose name="Pricing" title="Pricing" lead="Everything in IPON is free while it is being tested. This is the plan for launch, shown now so nothing surprises you later.">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Plan
+          name="Free"
+          price="₱0"
+          note="Always, on any device."
+          items={FREE}
+          footer={
+            <LinkButton variant="primary" href={APP_URL} className="w-full">
+              Start free
+            </LinkButton>
+          }
+        />
+        <Plan
+          name="Pro (planned)"
+          price="₱99 a month"
+          note="Or ₱999 a year. Founding members: ₱499 for the first year, for the first 100 paying members."
+          items={PRO}
+          highlight
+          footer={<p className="rounded-xl bg-gold-soft px-3 py-2.5 text-sm font-semibold text-gold-ink">Every Pro feature is free while IPON is being tested. Payments open at launch.</p>}
+        />
+      </div>
+      <section>
+        <h2>Before you pay anything</h2>
+        <ul>
+          <li>Prices are proposed and may change after the beta. No payment is taken before launch.</li>
+          <li>Payments will go through PayMongo, so GCash, Maya and cards can be used. IPON never stores card details.</li>
+          <li>How renewal and cancellation work is shown before checkout.</li>
+          <li>If you stop paying, your records stay yours: you keep viewing and exporting them on Free.</li>
+        </ul>
+      </section>
+    </Prose>
+  )
+}
+
 const SOON: readonly (readonly [string, string])[] = [
   ['Founding Members beta', 'A group of Filipino investors uses IPON before launch while we check setup, dividend accuracy and ease of use.'],
   ['A paid plan with local payments', 'Through PayMongo, so GCash, Maya and cards work. Recording and exporting your own data stays free.'],
   ['Broker statement presets', 'One-step imports for specific brokers, added only after testing with real sample statements.'],
   ['Board-lot calculator', 'Waiting for the Philippine Stock Exchange’s current lot table, which is changing with its new trading engine.'],
 ]
-const LATER: readonly (readonly [string, string])[] = [
-  ['Watchlist and alerts', 'Price, dividend and allocation alerts you set yourself, with quiet hours. Needs licensed market data.'],
-  ['IPON Wrapped', 'A recap of your month or year that matches your records, with amounts hidden until you choose to share.'],
-  ['Stock Explorer', 'Company profiles, sectors and history, only with properly licensed data and its date shown.'],
-  ['Investment digest', 'A weekly or monthly summary of your returns and payouts, if you opt in.'],
-  ['Referrals', 'Clear rewards for inviting friends, with terms you can read in full.'],
-  ['IPON Learn', 'Original guides on investing in the Philippines, reviewed and dated, never personal advice.'],
-]
+const LATER = PHASE_2.map((item) => [item.title, item.text] as const)
 
 function Items({ items }: { readonly items: readonly (readonly [string, string])[] }) {
   return (
@@ -196,6 +246,7 @@ export function Roadmap() {
       <section>
         <h2>Being considered after launch</h2>
         <Items items={LATER} />
+        <p className="mt-3">Signed in to IPON? Vote for the ones you want first under Settings, in Feedback.</p>
       </section>
     </Prose>
   )

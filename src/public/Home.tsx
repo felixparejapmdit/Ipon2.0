@@ -207,6 +207,9 @@ export function Home() {
         <Card className="max-w-3xl">
           <p className="text-[17px] leading-relaxed">Everything on this page is free today: tracking, dividends, the health score, the simulator, reports, backups and the calculators.</p>
           <p className="mt-3 text-[15px] leading-relaxed text-muted">A paid plan with advanced features is planned. Recording your own data and exporting it will always stay free, and anything you saved stays yours.</p>
+          <a href="/pricing/" className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-semibold text-gold-ink">
+            See the planned plans and prices <ArrowRight aria-hidden="true" className="size-4" />
+          </a>
         </Card>
       </Section>
 

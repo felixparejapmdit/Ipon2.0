@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type Decimal from 'decimal.js'
 import { Plus, ShieldCheck, SlidersHorizontal, Sparkles, TriangleAlert, Upload, type LucideIcon } from 'lucide-react'
 import { href } from '../../app/router'
@@ -7,7 +7,7 @@ import { analyzeDividendIncome } from '../../core/calculations/dividendIncome'
 import { manilaDate } from '../../core/dates'
 import { HeroAmount, Money } from '../../components/money'
 import { Badge, Button, Card, PageHeader, Skeleton } from '../../components/ui'
-import { CustomizeSheet, HealthCard, IncomeCard, SetupChecklist, TradingCard } from './cards'
+import { CustomizeSheet, HealthCard, IncomeCard, SetupChecklist, TradingCard, noteFirstOpen } from './cards'
 import { DEFAULT_LAYOUT, parseLayout, type DashboardLayout, type WidgetId } from './dashboard'
 import { AllocationBars, ContributionBars } from '../../components/viz'
 import { formatDate } from '../../lib/format'
@@ -50,7 +50,10 @@ function Choice({ icon: Icon, title, body, onClick, href: target }: { readonly i
 }
 
 function Welcome() {
-  const { openTrade, enterDemo } = useApp()
+  const { openTrade, enterDemo, demo } = useApp()
+  useEffect(() => {
+    if (!demo) noteFirstOpen()
+  }, [demo])
   return (
     <div className="mx-auto max-w-2xl pt-2 sm:pt-8">
       <PageHeader title="Start your portfolio" description="See what your PSE investments really earn: realized and unrealized gains, dividends, and what is still unpriced." />

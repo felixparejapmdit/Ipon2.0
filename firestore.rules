@@ -32,6 +32,44 @@ service cloud.firestore {
       allow delete: if signedInAs(uid);
     }
 
+    // Feedback (Stage 06–07): a signed-in owner may send it; nobody can read, change or delete it from the app.
+    // The owner reviews it in the Firebase console. No records or amounts are ever part of it.
+    match /feedback/{feedbackId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'kind', 'message', 'route', 'version', 'setup', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'kind', 'message', 'route', 'version', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['idea', 'problem', 'other']
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
+        && request.resource.data.route is string && request.resource.data.route.size() <= 60
+        && request.resource.data.version is string && request.resource.data.version.size() <= 40
+        && (!('setup' in request.resource.data) || (request.resource.data.setup is map
+          && request.resource.data.setup.keys().hasOnly(['minutesToFirstTrade', 'stepsDone'])))
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Roadmap votes: private to the voter; the owner totals them in the console (collection group "votes").
+    match /users/{uid}/votes/{featureId} {
+      allow read, delete: if signedInAs(uid);
+      allow create, update: if signedInAs(uid)
+        && featureId in ['alerts', 'wrapped', 'explorer', 'digest', 'referrals', 'learn']
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+    }
+
+    // Founding Members applications (Stage 07): one per account, with explicit consent; reviewed in the console.
+    match /foundingMembers/{uid} {
+      allow read: if signedInAs(uid);
+      allow create: if signedInAs(uid)
+        && request.resource.data.keys().hasOnly(['persona', 'broker', 'consent', 'createdAt'])
+        && request.resource.data.persona in ['income', 'growth', 'trading', 'starting']
+        && request.resource.data.broker is string && request.resource.data.broker.size() <= 40
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     // Pro access is granted by the server after payment (Stage 06); clients may only read their own.
     match /users/{uid}/entitlements/{entitlementId} {
       allow read: if signedInAs(uid);
